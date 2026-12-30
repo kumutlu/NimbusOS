@@ -3465,7 +3465,7 @@ function welcome() {
   sheet.className = 'nl-welcome';
   sheet.setAttribute('role','dialog');
   sheet.setAttribute('aria-modal','true');
-  sheet.setAttribute('aria-label','NottinghamLive setup');
+  sheet.setAttribute('aria-label','NimbusOS setup');
   const card = document.createElement('div');
   sheet.appendChild(card);
   document.body.appendChild(sheet);
@@ -3479,7 +3479,7 @@ function welcome() {
       card.appendChild(node);
       return node;
     }
-    add('small','NOTTINGHAM LIVE');
+    add('small','NimbusOS');
     add('h2',tr ? 'Hoş geldin' : 'Welcome home');
     add('p',tr ? 'Hava durumu için şehrini seç veya Nottingham ile başla. Bu tabletteki tercihlerini Ayarlar’dan değiştirebilirsin.' : 'Choose your city for weather or start with Nottingham. You can change your preferences in Settings on this tablet.');
     add('button',tr ? 'English' : 'Türkçe',()=>show(tr?'en':'tr'));

@@ -485,7 +485,7 @@ export function createRequestHandler(services, options = {}) {
 
       await serveStatic(req, res, url.pathname, publicDir, await resolveAppVersion());
     } catch (err) {
-      console.error(`[NottinghamLive] Hata (${url.pathname}):`, err?.message || err);
+      console.error(`[NimbusOS] Hata (${url.pathname}):`, err?.message || err);
       if (!res.headersSent) {
         sendJson(res, 500, { ok: false, error: 'Sunucu hatası' });
       }
@@ -522,15 +522,15 @@ if (isMain) {
       })
     );
     server.on('error', (err) => {
-      console.error(`[NottinghamLive] Dinleme hatası (${host}:${port}):`, err?.message || err);
+      console.error(`[NimbusOS] Dinleme hatası (${host}:${port}):`, err?.message || err);
     });
     server.listen(port, host, () => {
-      console.log(`[NottinghamLive] Çalışıyor: http://${host}:${port}`);
+      console.log(`[NimbusOS] Çalışıyor: http://${host}:${port}`);
     });
     servers.push(server);
   }
 
-  console.log('[NottinghamLive] Güvenlik: Yalnızca loopback, özel ev ağı ve Tailscale bağlantıları kabul edilir.');
+  console.log('[NimbusOS] Güvenlik: Yalnızca loopback, özel ev ağı ve Tailscale bağlantıları kabul edilir.');
   services.eventEngine?.start?.();
 
   const shutdown = () => {

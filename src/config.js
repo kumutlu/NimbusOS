@@ -173,7 +173,7 @@ export const NEWS_FEEDS = Object.freeze({
   ]),
 });
 
-export const USER_AGENT = 'NottinghamLive/2.0 (private-home-display)';
+export const USER_AGENT = 'NimbusOS/4.2 (private-home-display)';
 
 export const TIMINGS = Object.freeze({
   fetchTimeoutMs: 10_000,

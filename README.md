@@ -1,6 +1,8 @@
-# NottinghamLive
+<p align="center"><img src="public/nimbus.svg" width="112" alt="Nimbus, the cloud cat"></p>
+<h1 align="center">NimbusOS</h1>
+<p align="center"><strong>Give your old tablet a new life.</strong><br>Built for old tablets. Named after our cat. Made for everyone.</p>
 
-Give an old tablet a second life as a bilingual kitchen display. Run one Node.js server and open the dashboard in a browser. No npm dependencies or dashboard account required.
+NimbusOS is a self-hosted, bilingual web dashboard named after our cat, Nimbus. Your tablet keeps its existing operating system. Run one Node.js server and open the dashboard in a browser. No npm dependencies or dashboard account required.
 
 [Quick start](#quick-start) · [Türkçe](#türkçe) · [Optional devices](#optional-devices)
 
@@ -9,8 +11,8 @@ Give an old tablet a second life as a bilingual kitchen display. Run one Node.js
 Use Node.js 22 and Git. Run these commands on your computer or home server.
 
 ```sh
-git clone https://github.com/kumutlu/NottinghamLive.git
-cd NottinghamLive
+git clone https://github.com/kumutlu/NimbusOS.git
+cd NimbusOS
 npm start
 ```
 
@@ -58,9 +60,13 @@ Optional bridges, credentials and personal task records are not bundled. Interne
 
 ## Maintenance
 
+Upgrading from NottinghamLive? Run `git remote set-url origin https://github.com/kumutlu/NimbusOS.git` in your existing checkout. Keep your current state directory and browser storage. The original configuration names remain compatible.
+
 Run `npm test` before contributing. Check `/api/health` after restarting. Back up .env and NOTTINGHAM_STATE_DIR before upgrading with `git pull --ff-only`. Default state is under ~/.local/state/nottingham-live-community. The example environment uses .state instead. Media cache is in .cache. Keep these files private.
 
 ## Türkçe
+
+Adını kedimiz Nimbus’tan alan NimbusOS, eski tabletinizi eviniz için ortak bir bilgi ekranına dönüştürür. Mevcut işletim sisteminizde tarayıcıyla çalışır.
 
 Node.js 22 ve Git kurulu bir bilgisayarda yukarıdaki üç komutu çalıştırın. Aynı bilgisayarda http://127.0.0.1:8787 adresine girin. Türkçe seçip şehrinizi arayın ve ana konum olarak kaydedin. Haber konuları, görünüm ve uyku saatlerini Ayarlar’dan değiştirebilirsiniz.
 

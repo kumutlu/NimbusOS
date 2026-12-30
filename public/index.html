@@ -12,10 +12,13 @@
     <meta name="theme-color" content="#081422" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="stylesheet" href="/styles.css" />
-    <title>NottinghamLive</title>
+    <link rel="icon" href="/nimbus.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/nimbus-180.png" />
+    <meta name="apple-mobile-web-app-title" content="NimbusOS" />
+    <title>NimbusOS</title>
   </head>
   <body data-appearance="glass" data-appearance-mode="smart">
-    <div id="stage" class="stage" role="application" aria-label="NottinghamLive ambient display">
+    <div id="stage" class="stage" role="application" aria-label="NimbusOS ambient display">
       <!-- Cinematic full-bleed backdrop -->
       <div class="backdrop" aria-hidden="true">
         <div id="scene-a" class="scene-layer is-visible"></div>
@@ -64,10 +67,7 @@
         <div class="topbar-inner">
           <div class="topbar-left">
             <button id="home-location-chip" class="location-chip" type="button" aria-label="Location settings">
-              <svg class="ui-svg location-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/>
-                <circle cx="12" cy="10" r="2.2" fill="currentColor" stroke="none"/>
-              </svg>
+              <img class="nimbus-mark" src="/nimbus.svg" width="24" height="24" alt="NimbusOS" />
               <span id="home-location-name" class="location-name">Nottingham</span>
             </button>
             <span id="connection-alert-pill" class="alert-pill" role="status" hidden>

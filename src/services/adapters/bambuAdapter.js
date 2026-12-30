@@ -536,7 +536,7 @@ export function createBambuAdapter(options = {}) {
         }
       }
       const connectPkt = encodeMqttConnect({
-        clientId: `nottinghamlive-${Math.floor(Math.random() * 100000)}`,
+        clientId: `nimbusos-${Math.floor(Math.random() * 100000)}`,
         username: 'bblp',
         password: mqttAccessCode,
         keepAliveSec: 30,

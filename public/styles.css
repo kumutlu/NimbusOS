@@ -1,4 +1,4 @@
-/* NottinghamLive V3 — Premium Ambient Display Stylesheet
+/* NimbusOS V3 — Premium Ambient Display Stylesheet
  * Pure CSS, legacy Android Chromium & Amazon Silk safe:
  * - Standard sRGB/rgba colors only, no cascade layers
  * - Progressive @supports (backdrop-filter) with clean rgba() fallbacks
@@ -378,11 +378,9 @@ body.is-feed-tab.has-topbar-alert .topbar {
   letter-spacing: -0.01em;
 }
 
-.location-pin {
-  width: 15px;
-  height: 15px;
-  color: var(--accent);
-}
+.nimbus-mark { width:24px; height:24px; flex:none; }
+.nl-welcome small { display:flex; align-items:center; font-weight:650; }
+.nl-welcome small::before { content:""; width:44px; height:44px; margin-right:12px; background:url('/nimbus.svg') center/contain no-repeat; }
 
 .alert-pill {
   display: inline-flex;
@@ -3092,7 +3090,7 @@ body[data-appearance="paper"] .feed-banner.is-offline {
 }
 
 /* =====================================================================
- * NOTTINGHAM LIVE V4 — Live Activity, Notification Centre, Banners,
+ * NimbusOS V4 — Live Activity, Notification Centre, Banners,
  * Apple-Style Settings, Widget Editor & Daily Briefings
  * Standard sRGB/rgba only — Silk & legacy Android Chromium safe.
  * ===================================================================== */

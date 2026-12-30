@@ -44,3 +44,16 @@ test('first visit lets a Turkish reader open Location and saves dismissal',async
   runInNewContext(source,api);
   assert.equal(body.children.length,0);
 });
+
+test('NimbusOS web and installed names match and all icons ship',()=>{
+  const manifest=JSON.parse(readFileSync('public/manifest.json','utf8'));
+  const html=readFileSync('public/index.html','utf8');
+  assert.equal(manifest.name,'NimbusOS');
+  assert.equal(manifest.short_name,manifest.name);
+  assert.ok(html.includes('<title>'+manifest.name+'</title>'));
+  assert.ok(readFileSync('public/nimbus.svg','utf8').includes('NimbusOS'));
+  for (const icon of [...manifest.icons,{src:'/nimbus-180.png',sizes:'180x180'}]){
+    const data=readFileSync('public'+icon.src);
+    assert.equal(data.readUInt32BE(16)+'x'+data.readUInt32BE(20),icon.sizes);
+  }
+});

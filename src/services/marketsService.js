@@ -84,7 +84,7 @@ async function fetchJson(url, fetchImpl, timeoutMs) {
     const res = await fetchImpl(url, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; NottinghamLive/2.0)',
+        'User-Agent': 'Mozilla/5.0 (compatible; NimbusOS/4.2)',
         Accept: 'application/json',
       },
     });
