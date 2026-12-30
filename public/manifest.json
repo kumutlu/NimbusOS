@@ -1,0 +1,10 @@
+{
+  "name": "NottinghamLive",
+  "short_name": "NottinghamLive",
+  "lang": "tr",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#05070c",
+  "theme_color": "#05070c",
+  "start_url": "/"
+}

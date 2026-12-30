@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "totalMinutes": 1440,
+    "totalQuotes": 0
+  },
+  "minutes": {},
+  "fallback": [
+    {
+      "quote_en": "The kettle clicks. A minute slips into the next.",
+      "quote_tr": "Su ısıtıcısı tıklar. Bir dakika sonrakine karışır.",
+      "time": "",
+      "time_expression_en": "",
+      "time_expression_tr": "",
+      "author": "NottinghamLive",
+      "book_en": "Kitchen Notes",
+      "book_tr": "Mutfak Notları",
+      "source": "Original",
+      "translation_type": "curated_translation"
+    },
+    {
+      "quote_en": "Light moves across the kitchen table, one page at a time.",
+      "quote_tr": "Işık mutfak masasında sayfa sayfa ilerler.",
+      "time": "",
+      "time_expression_en": "",
+      "time_expression_tr": "",
+      "author": "NottinghamLive",
+      "book_en": "Kitchen Notes",
+      "book_tr": "Mutfak Notları",
+      "source": "Original",
+      "translation_type": "curated_translation"
+    },
+    {
+      "quote_en": "The quietest clock in the house is the shadow on the wall.",
+      "quote_tr": "Evin en sessiz saati duvardaki gölgedir.",
+      "time": "",
+      "time_expression_en": "",
+      "time_expression_tr": "",
+      "author": "NottinghamLive",
+      "book_en": "Kitchen Notes",
+      "book_tr": "Mutfak Notları",
+      "source": "Original",
+      "translation_type": "curated_translation"
+    }
+  ]
+}

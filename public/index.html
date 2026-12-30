@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#081422" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="stylesheet" href="/styles.css" />
+    <title>NottinghamLive</title>
+  </head>
+  <body data-appearance="glass" data-appearance-mode="smart">
+    <div id="stage" class="stage" role="application" aria-label="NottinghamLive ambient display">
+      <!-- Cinematic full-bleed backdrop -->
+      <div class="backdrop" aria-hidden="true">
+        <div id="scene-a" class="scene-layer is-visible"></div>
+        <div id="scene-b" class="scene-layer"></div>
+        <div class="vignette-scrim"></div>
+        <div class="feed-scrim"></div>
+        <div class="night-scrim"></div>
+      </div>
+
+      <!-- Breaking news banner -->
+      <section id="breaking-band" class="breaking-band" role="alert" aria-live="assertive" hidden>
+        <div class="breaking-head">
+          <span class="breaking-badge">
+            <span class="breaking-pulse" aria-hidden="true"></span>
+            <span data-i18n="breakingBadge">BREAKING NEWS</span>
+          </span>
+          <span id="breaking-source" class="breaking-source">BBC News</span>
+          <span id="breaking-time" class="breaking-time"></span>
+          <button id="breaking-dismiss" class="breaking-dismiss" type="button" aria-label="Dismiss breaking news banner">
+            <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p id="breaking-title" class="breaking-title"></p>
+        <div class="breaking-progress-track" aria-hidden="true">
+          <div id="breaking-progress" class="breaking-progress-bar"></div>
+        </div>
+      </section>
+
+      <!-- iOS-style Notification Banner (strictly below Live Activity capsule; never overlaps) -->
+      <div id="notif-banner" class="notif-banner" role="status" aria-live="polite" hidden>
+        <span id="notif-banner-icon" class="notif-banner-icon" aria-hidden="true"></span>
+        <div class="notif-banner-copy">
+          <div class="notif-banner-top">
+            <strong id="notif-banner-title" class="notif-banner-title"></strong>
+            <span id="notif-banner-time" class="notif-banner-time"></span>
+          </div>
+          <p id="notif-banner-body" class="notif-banner-body"></p>
+        </div>
+        <button id="notif-banner-dismiss" class="notif-banner-dismiss" type="button" aria-label="Dismiss notification">
+          <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Top Bar with Dynamic Island Live Activity (center) & Notification Bell (right) -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button id="home-location-chip" class="location-chip" type="button" aria-label="Location settings">
+              <svg class="ui-svg location-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/>
+                <circle cx="12" cy="10" r="2.2" fill="currentColor" stroke="none"/>
+              </svg>
+              <span id="home-location-name" class="location-name">Nottingham</span>
+            </button>
+            <span id="connection-alert-pill" class="alert-pill" role="status" hidden>
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="connection-alert-text">Offline</span>
+            </span>
+          </div>
+
+          <!-- Dynamic Island Inspired Live Activity Capsule (hidden when no active print) -->
+          <div class="topbar-center">
+            <button
+              id="live-activity-capsule"
+              class="island-capsule"
+              type="button"
+              aria-expanded="false"
+              aria-controls="live-activity-expanded"
+              hidden
+            >
+              <span id="island-icon" class="island-icon" aria-hidden="true">
+                <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 20h16M6 20V8l6-4 6 4v12"/><path d="M9 14h6M12 9v5"/>
+                </svg>
+              </span>
+              <svg id="island-ring-svg" class="island-ring" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="island-ring-bg" cx="12" cy="12" r="9.5" />
+                <circle id="island-ring-fg" class="island-ring-fg" cx="12" cy="12" r="9.5" />
+              </svg>
+              <span id="island-primary" class="island-primary">—</span>
+              <span id="island-secondary" class="island-secondary"></span>
+            </button>
+          </div>
+
+          <div class="topbar-right">
+            <a
+              id="home-queki-shortcut"
+              class="tasks-shortcut-btn"
+              href="https://queki.app/tablet"
+              aria-label="Open My Tasks"
+            >
+              <span class="tasks-shortcut-badge" aria-hidden="true">
+                <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></svg>
+              </span>
+              <span class="tasks-shortcut-label" data-i18n="myTasksLabel">My Tasks</span>
+            </a>
+
+            <div class="sleep-moon-wrap">
+              <button
+                id="sleep-moon-chip"
+                class="icon-circle-btn sleep-moon-btn"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="sleep-popover"
+                title="Night sleep active"
+                hidden
+              >
+                <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+                </svg>
+              </button>
+              <div id="sleep-popover" class="sleep-popover" role="menu" hidden>
+                <div id="sleep-popover-status" class="sleep-popover-status">Night sleep active</div>
+                <button id="sleep-stay-awake-btn" class="sleep-popover-btn" type="button" role="menuitem" data-i18n="sleepStayAwakeBtn">
+                  Stay awake until morning
+                </button>
+                <button id="sleep-now-btn" class="sleep-popover-btn is-subtle" type="button" role="menuitem" data-i18n="sleepNowBtn">
+                  Sleep now
+                </button>
+              </div>
+            </div>
+
+            <!-- Intelligent Notification Bell -->
+            <button
+              id="notif-bell-btn"
+              class="icon-circle-btn notif-bell-btn"
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-controls="notif-centre"
+              aria-label="Notifications"
+              title="Notifications"
+            >
+              <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              <span id="notif-badge" class="notif-badge" hidden>0</span>
+            </button>
+
+            <button
+              id="settings-toggle"
+              class="icon-circle-btn"
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-controls="settings-sheet"
+              aria-label="Settings"
+              title="Settings"
+            >
+              <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Expanded Dynamic Island Live Activity Card -->
+      <section id="live-activity-expanded" class="island-expanded" role="dialog" aria-label="Bambu Lab A1 live activity" hidden>
+        <div id="island-expanded-content"></div>
+      </section>
+
+      <!-- Morning / Evening Briefing Card -->
+      <section id="briefing-card" class="briefing-card" role="dialog" aria-label="Daily briefing" hidden>
+        <div class="briefing-head">
+          <div>
+            <div id="briefing-sub" class="briefing-sub">Morning Briefing</div>
+            <h2 id="briefing-title" class="briefing-title">Good morning</h2>
+          </div>
+          <button id="briefing-dismiss" class="sheet-close-btn" type="button">Dismiss</button>
+        </div>
+        <ul id="briefing-list" class="briefing-list"></ul>
+      </section>
+
+      <!-- Tab 1: Home (Digital Picture Frame Composition) -->
+      <main id="view-home" class="tab-view tab-view-home" role="tabpanel" aria-labelledby="tab-btn-home">
+        <div class="home-shell">
+          <div id="home-canvas" class="home-canvas" aria-hidden="true"></div>
+
+          <div class="home-hero-row">
+            <div class="clock-block">
+              <div class="clock-row">
+                <span id="clock-hm" class="clock-hm">00:00</span>
+              </div>
+              <div id="clock-date" class="clock-date">—</div>
+            </div>
+
+            <button id="home-lit-quote" class="home-lit-quote" type="button" aria-live="polite" aria-label="Open Literary Clock">
+              <span id="home-lit-text" class="home-lit-text"></span>
+              <span id="home-lit-attr" class="home-lit-attr" hidden></span>
+            </button>
+          </div>
+
+          <!-- Core Bottom Environmental Widgets -->
+          <section id="telemetry-card" class="home-widgets" aria-label="Weather and environment">
+            <div id="weather-widget-btn" class="env-widget widget-weather" data-widget-id="weather">
+              <button id="weather-outdoor-trigger" class="weather-split-outdoor" type="button" aria-haspopup="dialog" aria-controls="weather-sheet">
+                <div class="weather-top">
+                  <div class="weather-primary">
+                    <span id="weather-outdoor-eyebrow" class="weather-eyebrow">Outdoor</span>
+                    <div class="weather-temp-line">
+                      <span id="temp-value" class="weather-temp">—</span>
+                    </div>
+                    <div id="weather-condition" class="weather-cond" data-i18n="weatherWaiting">Waiting for data</div>
+                    <div class="weather-feels">
+                      <span data-i18n="feelsLike">Feels like</span> <span id="feels-value">—</span>
+                    </div>
+                  </div>
+                  <div class="weather-art-wrap" aria-hidden="true">
+                    <span id="weather-icon" class="weather-art"></span>
+                  </div>
+                </div>
+                <div class="weather-stats">
+                  <span class="weather-stat-item">
+                    <span data-i18n="humidity">Humidity</span>
+                    <strong id="humidity-value">—</strong>
+                  </span>
+                  <span class="weather-stat-dot" aria-hidden="true">•</span>
+                  <span class="weather-stat-item">
+                    <span data-i18n="wind">Wind</span>
+                    <strong id="wind-value">—</strong>
+                  </span>
+                </div>
+              </button>
+
+              <span id="weather-indoor-divider" class="weather-split-divider" aria-hidden="true"></span>
+
+              <button id="weather-indoor-trigger" class="weather-split-indoor" type="button" aria-haspopup="dialog" aria-controls="indoor-sheet" aria-label="Indoor temperature and humidity">
+                <span class="indoor-head">
+                  <svg class="ui-svg indoor-house-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 10.8 12 3.5l9 7.3V19a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 19Z"/>
+                    <path d="M9.6 20.8v-5.6h4.8v5.6"/>
+                  </svg>
+                  <span id="indoor-widget-label" class="indoor-label">Indoor</span>
+                  <span id="indoor-stale-dot" class="indoor-stale-dot" title="Stale reading" hidden></span>
+                </span>
+                <span id="indoor-temp-value" class="indoor-temp">—</span>
+                <span id="indoor-hum-row" class="indoor-hum-row">
+                  <svg class="ui-svg indoor-drop-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3s6.5 7 6.5 11.4a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3Z"/>
+                  </svg>
+                  <strong id="indoor-hum-value">—</strong>
+                  <span id="indoor-hum-word" class="indoor-hum-word">humidity</span>
+                </span>
+              </button>
+            </div>
+
+            <button id="aqi-widget-btn" class="env-widget widget-aqi" data-widget-id="aqi" type="button" aria-haspopup="dialog" aria-controls="aqi-sheet">
+              <div class="env-head">
+                <span class="env-title" data-i18n="europeanAqi">Air Quality</span>
+                <svg class="ui-svg env-icon env-icon-aqi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 8.5h11a2.7 2.7 0 1 0-2.6-3.4M3 12.5h14.5a2.7 2.7 0 1 1-2.6 3.4M3 16.5h6"/>
+                </svg>
+              </div>
+              <div class="env-value-row">
+                <span id="aqi-value" class="env-value">—</span>
+                <span id="aqi-badge" class="aqi-status tone-muted">—</span>
+              </div>
+              <div class="aqi-scale-wrap" aria-hidden="true">
+                <div class="aqi-scale-track">
+                  <span class="seg seg-good"></span>
+                  <span class="seg seg-fair"></span>
+                  <span class="seg seg-mod"></span>
+                  <span class="seg seg-poor"></span>
+                  <span class="seg seg-vpoor"></span>
+                  <span class="seg seg-ext"></span>
+                </div>
+                <span id="aqi-scale-dot" class="aqi-scale-dot" style="left: 0%;"></span>
+              </div>
+              <div class="env-sub">
+                <span>PM2.5 <strong id="pm25-value">—</strong> µg/m³</span>
+              </div>
+            </button>
+
+            <button id="precip-widget-btn" class="env-widget widget-precip" data-widget-id="precipitation" type="button" aria-haspopup="dialog" aria-controls="weather-sheet">
+              <div class="env-head">
+                <span class="env-title" data-i18n="precipitation">Precipitation</span>
+                <svg class="ui-svg env-icon env-icon-precip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2.5C12 2.5 5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.5 12 2.5Z" fill="rgba(56,189,248,0.22)"/>
+                </svg>
+              </div>
+              <div class="env-value-row">
+                <span class="env-value"><span id="precip-value">—</span><span class="env-unit">mm</span></span>
+                <span id="precip-prob" class="precip-prob">—</span>
+              </div>
+              <div id="precip-mini-chart" class="precip-chart" aria-hidden="true"></div>
+            </button>
+          </section>
+
+          <!-- Optional Extra User-Enabled Home Widgets (hidden unless user enables them in Widget Editor) -->
+          <section id="extra-widgets-grid" class="extra-widgets-grid" hidden></section>
+        </div>
+
+        <div id="home-photo-credit" class="photo-credit" aria-hidden="true"></div>
+      </main>
+
+      <!-- Tab 2: World News -->
+      <section id="view-world" class="tab-view tab-view-feed" role="tabpanel" aria-labelledby="tab-btn-world" hidden>
+        <div class="feed-shell">
+          <div class="feed-header">
+            <div class="feed-header-row1">
+              <div class="feed-title-slot">
+                <h2 class="feed-title editorial-serif" data-i18n="worldTitle">World News</h2>
+              </div>
+              <div class="feed-utility-slot">
+                <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications">
+                  <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  <span class="notif-badge js-notif-badge" hidden>0</span>
+                </button>
+                <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings">
+                  <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="feed-header-row2">
+              <span id="world-date" class="feed-date"></span>
+              <span class="feed-meta-sep" aria-hidden="true">·</span>
+              <span id="world-updated" class="feed-meta" data-i18n="loading">Loading…</span>
+            </div>
+            <div class="feed-header-row3">
+              <div class="feed-chips-scroll" role="tablist" aria-label="World feed mode">
+                <button class="feed-filter-btn is-active" type="button" data-world-mode="for_you">For You</button>
+                <button class="feed-filter-btn" type="button" data-world-mode="latest">Latest</button>
+                <button class="feed-filter-btn" type="button" data-world-mode="following">Following</button>
+                <button id="world-prefs-btn" class="feed-btn" type="button">Personalise</button>
+                <button id="world-refresh" class="feed-btn is-icon" type="button" aria-label="Refresh world news">
+                  <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="world-banner" class="feed-banner" hidden></div>
+          <div class="feed-scroll">
+            <div id="world-breaking-wrap" class="world-breaking-wrap" hidden>
+              <div class="world-breaking-label">
+                <span class="breaking-pulse" aria-hidden="true"></span>
+                <span data-i18n="latestBreaking">Latest Breaking</span>
+              </div>
+              <div id="world-breaking-list" class="editorial-breaking-list"></div>
+            </div>
+            <div id="world-list" class="editorial-layout"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Technology & AI -->
+      <section id="view-tech" class="tab-view tab-view-feed view-tech-theme" role="tabpanel" aria-labelledby="tab-btn-tech" hidden>
+        <div class="feed-shell">
+          <div class="feed-header">
+            <div class="feed-header-row1">
+              <div class="feed-title-slot">
+                <h2 class="feed-title tech-title" data-i18n="techTitle">Tech &amp; AI</h2>
+              </div>
+              <div class="feed-utility-slot">
+                <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications">
+                  <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  <span class="notif-badge js-notif-badge" hidden>0</span>
+                </button>
+                <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings">
+                  <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="feed-header-row2">
+              <span id="tech-date" class="feed-date"></span>
+              <span class="feed-meta-sep" aria-hidden="true">·</span>
+              <span id="tech-updated" class="feed-meta" data-i18n="loading">Loading…</span>
+            </div>
+            <div class="feed-header-row3">
+              <div class="feed-chips-scroll" role="group" aria-label="Tech mode">
+                <button class="feed-filter-btn is-active" type="button" data-tech-mode="for_you">For You</button>
+                <button class="feed-filter-btn" type="button" data-tech-mode="latest">Latest</button>
+                <button id="tech-filter-ai" class="feed-filter-btn" type="button" data-i18n="aiOnly">AI Only</button>
+                <button id="tech-topics-btn" class="feed-btn" type="button">Topics</button>
+                <button id="tech-refresh" class="feed-btn is-icon" type="button" aria-label="Refresh tech news">
+                  <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="tech-banner" class="feed-banner" hidden></div>
+          <div class="feed-scroll">
+            <div id="tech-list" class="editorial-layout"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Markets -->
+      <section id="view-markets" class="tab-view tab-view-feed" role="tabpanel" aria-labelledby="tab-btn-markets" hidden>
+        <div class="feed-shell">
+          <div class="feed-header">
+            <div class="feed-header-row1">
+              <div class="feed-title-slot">
+                <h2 class="feed-title" data-i18n="marketsTitle">Markets</h2>
+              </div>
+              <div class="feed-utility-slot">
+                <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications">
+                  <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  <span class="notif-badge js-notif-badge" hidden>0</span>
+                </button>
+                <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings">
+                  <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="feed-header-row2">
+              <span id="markets-updated" class="feed-meta" data-i18n="loading">Loading…</span>
+            </div>
+            <div class="feed-header-row3">
+              <div class="feed-chips-scroll" role="group" aria-label="Chart range">
+                <button class="feed-filter-btn is-active" type="button" data-market-range="1d">1D</button>
+                <button class="feed-filter-btn" type="button" data-market-range="5d">5D</button>
+                <button class="feed-filter-btn" type="button" data-market-range="1mo">1M</button>
+                <button id="markets-watchlist-btn" class="feed-btn" type="button">Watchlist</button>
+                <button id="markets-refresh" class="feed-btn is-icon" type="button" aria-label="Refresh markets">
+                  <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="markets-banner" class="feed-banner" hidden></div>
+          <div class="feed-scroll">
+            <div id="markets-grid" class="markets-grid"></div>
+            <p class="source-footnote" data-i18n="marketsFootnote">
+              Source: Yahoo Finance (intraday/daily series). Estimated Gram Gold TRY is calculated only when live GC=F and USD/TRY are available.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 5: More -->
+      <section id="view-more" class="tab-view tab-view-feed" role="tabpanel" aria-labelledby="tab-btn-more" hidden>
+        <div class="feed-shell">
+          <div id="more-launcher" class="subapp-pane">
+            <div class="feed-header">
+              <div class="feed-header-row1">
+                <div class="feed-title-slot">
+                  <h2 class="feed-title" data-i18n="appsTitle">Apps</h2>
+                </div>
+                <div class="feed-utility-slot">
+                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications">
+                    <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span class="notif-badge js-notif-badge" hidden>0</span>
+                  </button>
+                  <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings">
+                    <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="feed-header-row2">
+                <span class="feed-meta" data-i18n="appsSub">Home, family and live tools</span>
+              </div>
+              <div class="feed-header-row3">
+                <div class="feed-chips-scroll">
+                  <button id="more-briefing-btn" class="feed-btn" type="button">Briefing</button>
+                  <button id="more-settings-btn" class="feed-btn" type="button" data-i18n="allSettingsBtn">All Settings</button>
+                </div>
+              </div>
+            </div>
+            <div class="feed-scroll">
+              <div class="appearance-card">
+                <div class="appearance-head">
+                  <span class="appearance-title" data-i18n="appearanceTitle">Appearance</span>
+                  <span class="feed-meta" data-i18n="appearanceSmartHint">Day: Glass Home, Editorial News • Night: Auto Night</span>
+                </div>
+                <div class="appearance-segmented" role="radiogroup" aria-label="Theme appearance">
+                  <button class="appearance-btn is-active" type="button" role="radio" aria-checked="true" data-appearance="smart" data-i18n="appearanceSmart">Smart</button>
+                  <button class="appearance-btn" type="button" role="radio" aria-checked="false" data-appearance="glass" data-i18n="appearanceGlass">Glass</button>
+                  <button class="appearance-btn" type="button" role="radio" aria-checked="false" data-appearance="paper" data-i18n="appearancePaper">Editorial</button>
+                  <button class="appearance-btn" type="button" role="radio" aria-checked="false" data-appearance="night" data-i18n="appearanceNight">Night</button>
+                </div>
+              </div>
+
+              <div class="launcher-grid">
+                <button class="app-tile" type="button" data-app="nottingham">
+                  <span class="app-tile-icon tile-nott" aria-hidden="true">
+                    <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  </span>
+                  <span class="app-tile-title">Nottingham</span>
+                  <span id="tile-sub-nottingham" class="app-tile-sub" data-i18n="tileNottSub">Traffic, roadworks &amp; events</span>
+                </button>
+
+                <button class="app-tile" type="button" data-app="liveworld">
+                  <span class="app-tile-icon tile-live" aria-hidden="true">
+                    <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                  </span>
+                  <span class="app-tile-title" data-i18n="liveWorldTitle">Live World</span>
+                  <span id="tile-sub-liveworld" class="app-tile-sub" data-i18n="tileLiveSub">Planes, quakes &amp; ISS map</span>
+                </button>
+
+                <button class="app-tile" type="button" data-app="home">
+                  <span class="app-tile-icon tile-home" aria-hidden="true">
+                    <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1Z"/></svg>
+                  </span>
+                  <span class="app-tile-title" data-i18n="tileHomeTitle">My Home</span>
+                  <span id="tile-sub-home" class="app-tile-sub" data-i18n="tileHomeSub">Bambu A1, Humidity &amp; Garden Watch</span>
+                </button>
+
+                <button class="app-tile" type="button" data-app="family">
+                  <span class="app-tile-icon tile-family" aria-hidden="true">
+                    <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9A5.4 5.4 0 0 1 12 7a5.4 5.4 0 0 1 9.2 4.5c-1.7 4.4-9.2 9-9.2 9Z"/></svg>
+                  </span>
+                  <span class="app-tile-title" data-i18n="tileFamilyTitle">Family</span>
+                  <span id="tile-sub-family" class="app-tile-sub" data-i18n="tileFamilySub">Queki tasks &amp; calendar</span>
+                </button>
+
+                <button class="app-tile" type="button" data-app="literary">
+                  <span class="app-tile-icon tile-literary" aria-hidden="true">
+                    <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5A2.5 2.5 0 0 1 22 22Z"/></svg>
+                  </span>
+                  <span class="app-tile-title" data-i18n="tileLiteraryTitle">Literary Clock</span>
+                  <span id="tile-sub-literary" class="app-tile-sub" data-i18n="tileLiterarySub">Time told through literature</span>
+                </button>
+
+                <button class="app-tile" type="button" data-app="discover">
+                  <span class="app-tile-icon tile-discover" aria-hidden="true">
+                    <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4ZM19 2v6M16 5h6"/></svg>
+                  </span>
+                  <span class="app-tile-title" data-i18n="tileDiscoverTitle">Discover</span>
+                  <span id="tile-sub-discover" class="app-tile-sub" data-i18n="tileDiscoverSub">Science, history &amp; invention</span>
+                </button>
+
+                <button class="app-tile" type="button" data-app="system">
+                  <span class="app-tile-icon tile-system" aria-hidden="true">
+                    <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg>
+                  </span>
+                  <span class="app-tile-title" data-i18n="tileSystemTitle">System</span>
+                  <span id="tile-sub-system" class="app-tile-sub" data-i18n="tileSystemSub">Home server, internet &amp; Pi-hole</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-apps (independent stacked header rows) -->
+          <div id="app-nottingham" class="subapp-pane" hidden>
+            <div class="feed-header">
+              <div class="feed-header-row1">
+                <div class="feed-title-slot">
+                  <button class="back-btn" type="button" data-back="more"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span data-i18n="backMore">More</span></button>
+                  <h2 class="feed-title editorial-serif">Nottingham</h2>
+                </div>
+                <div class="feed-utility-slot">
+                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+                </div>
+              </div>
+              <div class="feed-header-row2">
+                <span id="nott-updated" class="feed-meta">—</span>
+              </div>
+              <div class="feed-header-row3">
+                <div class="feed-chips-scroll">
+                  <button class="feed-filter-btn is-active" type="button" data-nott-filter="all" data-i18n="all">All</button>
+                  <button class="feed-filter-btn" type="button" data-nott-filter="traffic" data-i18n="filterTraffic">Traffic &amp; Road</button>
+                  <button class="feed-filter-btn" type="button" data-nott-filter="events" data-i18n="filterEvents">Events</button>
+                  <button class="feed-filter-btn" type="button" data-nott-filter="local" data-i18n="filterLocal">Local</button>
+                  <button id="nott-refresh" class="feed-btn is-icon" type="button" aria-label="Refresh Nottingham"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+                </div>
+              </div>
+            </div>
+            <div id="nott-banner" class="feed-banner" hidden></div>
+            <div class="feed-scroll"><div id="nott-list" class="editorial-layout"></div></div>
+          </div>
+
+          <div id="app-liveworld" class="subapp-pane" hidden>
+            <div class="feed-header">
+              <div class="feed-header-row1">
+                <div class="feed-title-slot">
+                  <button class="back-btn" type="button" data-back="more"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span data-i18n="backMore">More</span></button>
+                  <h2 class="feed-title" data-i18n="liveWorldTitle">Live World</h2>
+                </div>
+                <div class="feed-utility-slot">
+                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+                </div>
+              </div>
+              <div class="feed-header-row2">
+                <span id="liveworld-updated" class="feed-meta">—</span>
+              </div>
+              <div class="feed-header-row3">
+                <div class="feed-chips-scroll">
+                  <button id="map-mode-uk" class="feed-filter-btn is-active" type="button" data-i18n="mapUk">UK</button>
+                  <button id="map-mode-world" class="feed-filter-btn" type="button" data-i18n="mapWorld">World</button>
+                  <button id="layer-planes" class="feed-filter-btn is-active" type="button" data-i18n="layerPlanes">Aircraft</button>
+                  <button id="layer-quakes" class="feed-filter-btn is-active" type="button" data-i18n="layerQuakes">Quakes</button>
+                  <button id="layer-iss" class="feed-filter-btn is-active" type="button" data-i18n="layerIss">ISS</button>
+                  <button id="liveworld-refresh" class="feed-btn is-icon" type="button" aria-label="Refresh Live World"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+                </div>
+              </div>
+            </div>
+            <div class="feed-scroll">
+              <div class="map-frame"><svg id="liveworld-svg" class="liveworld-svg" role="img" aria-label="Live aircraft, earthquake, and ISS map"></svg></div>
+              <div id="liveworld-selection" class="info-card">
+                <div class="info-card-title" data-i18n="mapSelectionTitle">Map Selection</div>
+                <div id="liveworld-selection-body" class="info-card-body" data-i18n="mapSelectionHint">Tap an aircraft, earthquake, or ISS marker on the map to view details.</div>
+              </div>
+              <div id="liveworld-summary" class="mini-stats-row"></div>
+            </div>
+          </div>
+
+          <div id="app-home" class="subapp-pane" hidden>
+            <div class="feed-header">
+              <div class="feed-header-row1">
+                <div class="feed-title-slot">
+                  <button class="back-btn" type="button" data-back="more"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span data-i18n="backMore">More</span></button>
+                  <h2 class="feed-title" data-i18n="tileHomeTitle">My Home</h2>
+                </div>
+                <div class="feed-utility-slot">
+                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+                </div>
+              </div>
+              <div class="feed-header-row2">
+                <span id="home-updated" class="feed-meta">—</span>
+                <button id="home-refresh" class="feed-btn is-icon row2-refresh" type="button" aria-label="Refresh My Home"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+              </div>
+            </div>
+            <div class="feed-scroll"><div id="home-list" class="status-card-list"></div></div>
+          </div>
+
+          <div id="app-family" class="subapp-pane" hidden>
+            <div class="feed-header">
+              <div class="feed-header-row1">
+                <div class="feed-title-slot">
+                  <button class="back-btn" type="button" data-back="more"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span data-i18n="backMore">More</span></button>
+                  <h2 class="feed-title" data-i18n="tileFamilyTitle">Family</h2>
+                </div>
+                <div class="feed-utility-slot">
+                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+                </div>
+              </div>
+              <div class="feed-header-row2">
+                <span id="family-updated" class="feed-meta">—</span>
+                <button id="family-refresh" class="feed-btn is-icon row2-refresh" type="button" aria-label="Refresh Family"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+              </div>
+            </div>
+            <div class="feed-scroll">
+              <a id="family-queki-hero" class="family-hero-card" href="https://queki.app/tablet">
+                <div class="family-hero-icon" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></svg></div>
+                <div class="family-hero-copy">
+                  <div class="family-hero-title" data-i18n="quekiHeroTitle">Kids’ My Tasks</div>
+                  <div class="family-hero-body" data-i18n="quekiHeroBody">Open the shared kitchen tablet screen for avatar &amp; PIN task check-offs.</div>
+                </div>
+                <span class="family-hero-cta" data-i18n="quekiHeroCta">Open My Tasks</span>
+              </a>
+              <div id="family-privacy" class="feed-banner"></div>
+              <div id="family-list" class="status-card-list"></div>
+            </div>
+          </div>
+
+          <div id="app-discover" class="subapp-pane" hidden>
+            <div class="feed-header">
+              <div class="feed-header-row1">
+                <div class="feed-title-slot">
+                  <button class="back-btn" type="button" data-back="more"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span data-i18n="backMore">More</span></button>
+                  <h2 class="feed-title" data-i18n="tileDiscoverTitle">Discover</h2>
+                </div>
+                <div class="feed-utility-slot">
+                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+                </div>
+              </div>
+              <div class="feed-header-row2">
+                <span id="discover-updated" class="feed-meta">—</span>
+                <button id="discover-refresh" class="feed-btn is-icon row2-refresh" type="button" aria-label="Refresh Discover"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+              </div>
+            </div>
+            <div class="feed-scroll">
+              <div id="discover-invention" class="spotlight-card"></div>
+              <div class="spotlight-card">
+                <div class="spotlight-head">
+                  <span class="fact-pill" data-i18n="scienceNature">Science &amp; Nature</span>
+                  <button id="discover-next-fact" class="feed-btn" type="button" data-i18n="nextFact">New Fact</button>
+                </div>
+                <p id="discover-fact-text" class="spotlight-body">—</p>
+              </div>
+              <h3 class="section-subhead" data-i18n="onThisDayTitle">On This Day (Wikipedia)</h3>
+              <div id="discover-history-list" class="editorial-compact-list"></div>
+            </div>
+          </div>
+
+          <div id="app-system" class="subapp-pane" hidden>
+            <div class="feed-header">
+              <div class="feed-header-row1">
+                <div class="feed-title-slot">
+                  <button class="back-btn" type="button" data-back="more"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span data-i18n="backMore">More</span></button>
+                  <h2 class="feed-title" data-i18n="tileSystemTitle">System</h2>
+                </div>
+                <div class="feed-utility-slot">
+                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+                </div>
+              </div>
+              <div class="feed-header-row2">
+                <span id="system-updated" class="feed-meta">—</span>
+                <button id="system-refresh" class="feed-btn is-icon row2-refresh" type="button" aria-label="Refresh System"><svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+              </div>
+            </div>
+            <div class="feed-scroll">
+              <div id="system-overview" class="markets-grid"></div>
+              <h3 class="section-subhead" data-i18n="serverServicesTitle">Home Server Services</h3>
+              <div id="system-services" class="services-chip-grid"></div>
+              <div id="system-pihole" class="info-card"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Literary Clock / Edebiyat Saati -->
+      <section id="view-literary" class="literary-view" data-lit-theme="glass" role="tabpanel" aria-label="Literary Clock" hidden>
+        <div class="lit-paper-grain" aria-hidden="true"></div>
+        <div class="lit-frame">
+          <div class="lit-corner lit-corner-tl" aria-hidden="true"></div>
+          <div class="lit-corner lit-corner-tr" aria-hidden="true"></div>
+          <div class="lit-corner lit-corner-bl" aria-hidden="true"></div>
+          <div class="lit-corner lit-corner-br" aria-hidden="true"></div>
+
+          <button id="lit-back-btn" class="lit-back-btn" type="button" aria-label="Return">
+            <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span id="lit-back-label">Home</span>
+          </button>
+
+          <header class="lit-header">
+            <span id="lit-date" class="lit-date"></span>
+            <span id="lit-meta-sep" class="lit-meta-sep" aria-hidden="true">·</span>
+            <span id="lit-clock" class="lit-clock">00:00</span>
+          </header>
+
+          <main class="lit-stage" id="lit-stage" aria-live="polite">
+            <div class="lit-ornament lit-ornament-top" aria-hidden="true">
+              <span class="lit-rule"></span>
+              <span class="lit-diamond"></span>
+              <span class="lit-rule"></span>
+            </div>
+
+            <div id="lit-fallback-bar" class="lit-fallback-bar" hidden>
+              <span id="lit-fallback-time" class="lit-fallback-time">00:00</span>
+              <span id="lit-fallback-note" class="lit-fallback-note"></span>
+            </div>
+
+            <div id="lit-content" class="lit-content">
+              <div class="lit-quote-mark" aria-hidden="true">&ldquo;</div>
+              <blockquote id="lit-quote-primary" class="lit-quote lit-quote-primary"></blockquote>
+              <div id="lit-bilingual-divider" class="lit-bilingual-divider" hidden>
+                <span class="lit-mini-rule"></span>
+                <span id="lit-lang-tag" class="lit-lang-tag">TR · TRANSLATION</span>
+                <span class="lit-mini-rule"></span>
+              </div>
+              <blockquote id="lit-quote-secondary" class="lit-quote lit-quote-secondary" hidden></blockquote>
+              <p id="lit-translation-note" class="lit-translation-note" hidden></p>
+            </div>
+
+            <footer class="lit-attribution" id="lit-attribution">
+              <div class="lit-ornament lit-ornament-bottom" aria-hidden="true">
+                <span class="lit-rule lit-rule-short"></span>
+              </div>
+              <cite id="lit-book" class="lit-book"></cite>
+              <div class="lit-author-row">
+                <span id="lit-author" class="lit-author"></span>
+                <span id="lit-year" class="lit-year" hidden></span>
+              </div>
+            </footer>
+          </main>
+
+          <div id="lit-env-strip" class="lit-env-strip" aria-live="polite" hidden></div>
+
+          <div id="lit-controls" class="lit-controls">
+            <button id="lit-next-btn" class="lit-action-btn" type="button" aria-label="Show another quotation">
+              <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+              <span id="lit-next-label">Another quote</span>
+            </button>
+            <button id="lit-theme-btn" class="lit-action-btn" type="button" aria-label="Cycle Literary Clock theme">
+              <span id="lit-theme-label">Glass</span>
+            </button>
+            <button id="lit-lang-btn" class="lit-action-btn" type="button" aria-label="Cycle Literary Clock language">
+              <span id="lit-lang-label">EN + TR</span>
+            </button>
+          </div>
+          <div id="lit-saver-hint" class="lit-saver-hint" hidden>Tap anywhere to return</div>
+        </div>
+      </section>
+
+      <!-- Floating iPadOS Navigation Dock -->
+      <nav class="tabbar" role="tablist" aria-label="Main menu">
+        <div id="tabbar-indicator" class="tabbar-indicator" aria-hidden="true"></div>
+
+        <button id="tab-btn-home" class="tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="view-home" data-tab="home">
+          <span class="tab-icon" aria-hidden="true">
+            <svg class="ui-svg icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1Z"/></svg>
+            <svg class="ui-svg icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4 2.5 10.1a1 1 0 0 0-.37.78V20a2 2 0 0 0 2 2h4.8a1 1 0 0 0 1-1v-5.5h4.14V21a1 1 0 0 0 1 1H20a2 2 0 0 0 2-2v-9.12a1 1 0 0 0-.37-.78L12 2.4Z"/></svg>
+          </span>
+          <span class="tab-label" data-i18n="tabHome">Home</span>
+        </button>
+
+        <button id="tab-btn-world" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-world" data-tab="world">
+          <span class="tab-icon" aria-hidden="true">
+            <svg class="ui-svg icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg>
+            <svg class="ui-svg icon-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg>
+          </span>
+          <span class="tab-label" data-i18n="tabWorld">World</span>
+          <span id="tab-world-dot" class="tab-alert-dot" hidden aria-label="Breaking news"></span>
+        </button>
+
+        <button id="tab-btn-tech" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-tech" data-tab="tech">
+          <span class="tab-icon" aria-hidden="true">
+            <svg class="ui-svg icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3.5c0 4.5-3 7.5-7.5 8 4.5.5 7.5 3.5 7.5 8 0-4.5 3-7.5 7.5-8-4.5-.5-7.5-3.5-7.5-8Z"/><path d="M19 3v5M16.5 5.5h5"/></svg>
+            <svg class="ui-svg icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 3c0 4.8-3 7.8-7.5 8.5 4.5.7 7.5 3.7 7.5 8.5 0-4.8 3-7.8 7.5-8.5-4.5-.7-7.5-3.7-7.5-8.5Z"/><path d="M19 2.5a.9.9 0 0 1 .9.9v1.2h1.2a.9.9 0 1 1 0 1.8h-1.2v1.2a.9.9 0 1 1-1.8 0V6.4h-1.2a.9.9 0 1 1 0-1.8h1.2V3.4a.9.9 0 0 1 .9-.9Z"/></svg>
+          </span>
+          <span class="tab-label" data-i18n="tabTech">Tech</span>
+        </button>
+
+        <button id="tab-btn-markets" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-markets" data-tab="markets">
+          <span class="tab-icon" aria-hidden="true">
+            <svg class="ui-svg icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="m7 14 4-4 3.5 3L20 7"/></svg>
+            <svg class="ui-svg icon-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="m7 14 4-4 3.5 3L20 7" stroke-width="2.4"/></svg>
+          </span>
+          <span class="tab-label" data-i18n="tabMarkets">Markets</span>
+        </button>
+
+        <button id="tab-btn-more" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-more" data-tab="more">
+          <span class="tab-icon" aria-hidden="true">
+            <svg class="ui-svg icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>
+            <svg class="ui-svg icon-fill" viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2.2"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2.2"/></svg>
+          </span>
+          <span class="tab-label" data-i18n="tabMore">More</span>
+        </button>
+      </nav>
+
+      <!-- Shared modal backdrop -->
+      <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+
+      <!-- Notification Centre (Right glass drawer in landscape, bottom sheet in portrait) -->
+      <aside id="notif-centre" class="notif-centre" role="dialog" aria-modal="true" aria-labelledby="notif-centre-title" hidden>
+        <div class="notif-centre-head">
+          <h2 id="notif-centre-title" class="sheet-title">Notifications</h2>
+          <div class="notif-head-actions">
+            <button id="notif-prefs-btn" class="notif-ghost-btn" type="button">Preferences</button>
+            <button id="notif-close-btn" class="sheet-close-btn" type="button" data-i18n="settingsClose">Done</button>
+          </div>
+        </div>
+        <div class="notif-toolbar">
+          <div class="appearance-segmented">
+            <button id="notif-filter-all" class="appearance-btn is-active" type="button">All</button>
+            <button id="notif-filter-unread" class="appearance-btn" type="button">Unread</button>
+          </div>
+          <div class="notif-toolbar-right">
+            <button id="notif-mark-all" class="notif-ghost-btn" type="button">Mark all read</button>
+            <button id="notif-clear-all" class="notif-ghost-btn" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="notif-list" class="notif-list"></div>
+      </aside>
+
+      <!-- Apple-Style Two-Column Settings Application (16 Categories) -->
+      <section
+        id="settings-sheet"
+        class="modal-sheet settings-app-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-sheet-title"
+        hidden
+      >
+        <div class="sheet-head">
+          <div class="settings-head-left">
+            <button id="settings-back-btn" class="back-btn settings-mobile-back" type="button" hidden>
+              <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Settings</span>
+            </button>
+            <h2 id="settings-sheet-title" class="sheet-title" data-i18n="settingsTitle">Settings</h2>
+          </div>
+          <button id="settings-close" class="sheet-close-btn" type="button" data-i18n="settingsClose">Done</button>
+        </div>
+
+        <div id="settings-layout" class="settings-app-body">
+          <aside class="settings-sidebar">
+            <div class="settings-search-wrap">
+              <svg class="ui-svg ui-svg-xs settings-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="settings-search" class="settings-search" type="search" placeholder="Search settings…" autocomplete="off" />
+            </div>
+            <nav id="settings-nav" class="settings-nav" aria-label="Settings categories"></nav>
+          </aside>
+          <div id="settings-detail" class="settings-detail"></div>
+        </div>
+      </section>
+
+      <!-- Widget Editor Modal -->
+      <section id="widget-editor-sheet" class="modal-sheet widget-editor-sheet" role="dialog" aria-modal="true" aria-labelledby="widget-editor-title" hidden>
+        <div class="sheet-head">
+          <div>
+            <h2 id="widget-editor-title" class="sheet-title">Edit Widgets</h2>
+            <div id="widget-editor-sub" class="sheet-sub">Choose, reorder and resize Home widgets</div>
+          </div>
+          <button id="widget-editor-close" class="sheet-close-btn" type="button">Done</button>
+        </div>
+        <div class="widget-editor-bar">
+          <div class="appearance-segmented">
+            <button id="we-orient-land" class="appearance-btn is-active" type="button">Landscape</button>
+            <button id="we-orient-port" class="appearance-btn" type="button">Portrait</button>
+          </div>
+          <button id="we-restore-btn" class="notif-ghost-btn" type="button">Restore default</button>
+        </div>
+        <div id="widget-editor-list" class="sheet-scroll"></div>
+      </section>
+
+      <!-- Weather Detail Sheet -->
+      <section id="weather-sheet" class="modal-sheet weather-sheet" role="dialog" aria-modal="true" aria-labelledby="weather-sheet-title" hidden>
+        <div class="sheet-head">
+          <div>
+            <h2 id="weather-sheet-title" class="sheet-title" data-i18n="weatherSheetTitle">Weather</h2>
+            <div id="weather-sheet-sub" class="sheet-sub">Nottingham</div>
+          </div>
+          <button id="weather-sheet-close" class="sheet-close-btn" type="button" data-i18n="settingsClose">Done</button>
+        </div>
+        <div class="sheet-scroll">
+          <div id="weather-sheet-hero" class="ws-hero"></div>
+          <div class="ws-section-head">
+            <h3 data-i18n="hourlyForecastTitle">Hourly Forecast</h3>
+            <span data-i18n="hourlyForecastSub">Next 12 hours</span>
+          </div>
+          <div id="weather-hourly-list" class="hourly-strip"></div>
+          <div id="weather-sheet-meta" class="sheet-footnote"></div>
+        </div>
+      </section>
+
+      <!-- Indoor Environmental Detail Sheet (Indoor Sensor / Room Sensor) -->
+      <section id="indoor-sheet" class="modal-sheet indoor-sheet" role="dialog" aria-modal="true" aria-labelledby="indoor-sheet-title" hidden>
+        <div class="sheet-head">
+          <div>
+            <h2 id="indoor-sheet-title" class="sheet-title">Indoor Climate</h2>
+            <div class="indoor-sheet-sub-row">
+              <span id="indoor-sheet-sub" class="sheet-sub">Indoor Sensor</span>
+              <span id="indoor-sheet-status" class="state-pill is-pending">—</span>
+            </div>
+          </div>
+          <button id="indoor-sheet-close" class="sheet-close-btn" type="button" data-i18n="settingsClose">Done</button>
+        </div>
+        <div class="sheet-scroll">
+          <div id="indoor-sheet-hero" class="indoor-hero-grid"></div>
+
+          <div class="indoor-graph-card">
+            <div class="indoor-graph-head">
+              <h3 id="indoor-temp-graph-title">24h Temperature</h3>
+              <span id="indoor-temp-minmax" class="indoor-minmax">—</span>
+            </div>
+            <div id="indoor-temp-graph" class="indoor-graph-wrap"></div>
+          </div>
+
+          <div class="indoor-graph-card">
+            <div class="indoor-graph-head">
+              <h3 id="indoor-hum-graph-title">24h Humidity</h3>
+              <span id="indoor-hum-minmax" class="indoor-minmax">—</span>
+            </div>
+            <div id="indoor-hum-graph" class="indoor-graph-wrap"></div>
+          </div>
+
+          <div id="indoor-sheet-meta" class="sheet-footnote"></div>
+        </div>
+      </section>
+
+      <!-- Air Quality Detail Sheet -->
+      <section id="aqi-sheet" class="modal-sheet aqi-sheet" role="dialog" aria-modal="true" aria-labelledby="aqi-sheet-title" hidden>
+        <div class="sheet-head">
+          <div>
+            <h2 id="aqi-sheet-title" class="sheet-title" data-i18n="aqiSheetTitle">Air Quality</h2>
+            <div class="sheet-sub" data-i18n="europeanAqiFull">European Air Quality Index</div>
+          </div>
+          <button id="aqi-sheet-close" class="sheet-close-btn" type="button" data-i18n="settingsClose">Done</button>
+        </div>
+        <div class="sheet-scroll">
+          <div id="aqi-sheet-hero" class="aqi-hero"></div>
+          <div class="ws-section-head"><h3 data-i18n="aqiScaleTitle">European AQI Scale</h3></div>
+          <div id="aqi-sheet-legend" class="aqi-legend"></div>
+          <div id="aqi-sheet-meta" class="sheet-footnote"></div>
+        </div>
+      </section>
+
+      <!-- In-App Article Reader Sheet -->
+      <section id="article-sheet" class="modal-sheet article-sheet" role="dialog" aria-modal="true" aria-labelledby="article-sheet-title" hidden>
+        <div class="sheet-head">
+          <div class="article-sheet-meta">
+            <span id="article-sheet-source" class="news-source">Source</span>
+            <span id="article-sheet-time" class="news-time"></span>
+          </div>
+          <button id="article-sheet-close" class="sheet-close-btn" type="button" data-i18n="settingsClose">Done</button>
+        </div>
+        <div class="sheet-scroll">
+          <img id="article-sheet-img" class="article-sheet-img" alt="" hidden />
+          <h2 id="article-sheet-title" class="article-sheet-title editorial-serif"></h2>
+          <p id="article-sheet-body" class="article-sheet-body"></p>
+          <div class="article-sheet-actions">
+            <a id="article-sheet-link" class="article-open-btn" href="#" target="_blank" rel="noopener noreferrer" hidden>
+              <span data-i18n="openOriginal">Open original story</span>
+              <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Calm night sleep curtain (22:00–07:00) -->
+    <div id="sleep-curtain" class="sleep-curtain" role="button" tabindex="0" aria-label="Night sleep mode. Tap to wake." hidden>
+      <div class="sleep-curtain-inner">
+        <div id="sleep-curtain-clock" class="sleep-curtain-clock">22:00</div>
+        <div id="sleep-curtain-hint" class="sleep-curtain-hint">Night sleep • Tap to wake</div>
+      </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

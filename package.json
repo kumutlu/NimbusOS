@@ -1,0 +1,15 @@
+{
+  "name": "nottingham-live",
+  "version": "4.2.0",
+  "private": true,
+  "description": "A bilingual, self-hosted tablet dashboard for the home",
+  "type": "module",
+  "engines": {
+    "node": ">=18.19.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "MIT"
+}
