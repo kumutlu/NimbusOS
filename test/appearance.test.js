@@ -21,25 +21,26 @@ function createMemoryStorage(initial = {}) {
 }
 
 test('appearance defaults to smart and normalizes valid/invalid inputs', () => {
-  assert.deepEqual(APPEARANCES, ['smart', 'glass', 'paper', 'night']);
+  assert.deepEqual(APPEARANCES, ['smart', 'soft', 'glass', 'paper', 'night']);
   assert.equal(DEFAULT_APPEARANCE, 'smart');
   assert.equal(normalizeAppearance('smart'), 'smart');
+  assert.equal(normalizeAppearance('soft'), 'soft');
   assert.equal(normalizeAppearance('paper'), 'paper');
   assert.equal(normalizeAppearance('  NIGHT '), 'night');
   assert.equal(normalizeAppearance('unknown'), 'smart');
   assert.equal(normalizeAppearance(null), 'smart');
 });
 
-test('smart appearance resolves Home=glass, News=paper in day, and auto night at night', () => {
+test('smart appearance resolves Home=soft, News=paper in day, and auto night at night', () => {
   assert.equal(isEditorialNewsContext('world', 'launcher'), true);
   assert.equal(isEditorialNewsContext('tech', 'launcher'), true);
   assert.equal(isEditorialNewsContext('more', 'nottingham'), true);
   assert.equal(isEditorialNewsContext('more', 'home'), false);
   assert.equal(isEditorialNewsContext('home', 'launcher'), false);
 
-  assert.equal(resolveEffectiveAppearance({ appearance: 'smart', activeTab: 'home', isNight: false }), 'glass');
-  assert.equal(resolveEffectiveAppearance({ appearance: 'smart', activeTab: 'markets', isNight: false }), 'glass');
-  assert.equal(resolveEffectiveAppearance({ appearance: 'smart', activeTab: 'more', activeApp: 'home', isNight: false }), 'glass');
+  assert.equal(resolveEffectiveAppearance({ appearance: 'smart', activeTab: 'home', isNight: false }), 'soft');
+  assert.equal(resolveEffectiveAppearance({ appearance: 'smart', activeTab: 'markets', isNight: false }), 'soft');
+  assert.equal(resolveEffectiveAppearance({ appearance: 'smart', activeTab: 'more', activeApp: 'home', isNight: false }), 'soft');
   assert.equal(resolveEffectiveAppearance({ appearance: 'smart', activeTab: 'world', isNight: false }), 'paper');
   assert.equal(resolveEffectiveAppearance({ appearance: 'smart', activeTab: 'tech', isNight: false }), 'paper');
   assert.equal(resolveEffectiveAppearance({ appearance: 'smart', activeTab: 'more', activeApp: 'nottingham', isNight: false }), 'paper');
@@ -47,6 +48,7 @@ test('smart appearance resolves Home=glass, News=paper in day, and auto night at
   assert.equal(resolveEffectiveAppearance({ appearance: 'smart', activeTab: 'world', isNight: true }), 'night');
 
   // Manual overrides stay preserved
+  assert.equal(resolveEffectiveAppearance({ appearance: 'soft', activeTab: 'world', isNight: true }), 'soft');
   assert.equal(resolveEffectiveAppearance({ appearance: 'paper', activeTab: 'home', isNight: true }), 'paper');
   assert.equal(resolveEffectiveAppearance({ appearance: 'glass', activeTab: 'world', isNight: false }), 'glass');
   assert.equal(resolveEffectiveAppearance({ appearance: 'night', activeTab: 'tech', isNight: false }), 'night');
@@ -70,10 +72,12 @@ test('loadAppearance and saveAppearance persist safely in storage', () => {
 });
 
 test('themeColorForAppearance returns appropriate browser chrome colors', () => {
+  assert.equal(themeColorForAppearance('soft', false), '#e5e8ec');
+  assert.equal(themeColorForAppearance('smart', false), '#e5e8ec');
   assert.equal(themeColorForAppearance('glass', false), '#081422');
   assert.equal(themeColorForAppearance('glass', true), '#05080f');
   assert.equal(themeColorForAppearance('paper', false), '#eff2f7');
   assert.equal(themeColorForAppearance('paper', true), '#e5e0d4');
-  assert.equal(themeColorForAppearance('night', false), '#070910');
-  assert.equal(themeColorForAppearance('smart', true), '#070910');
+  assert.equal(themeColorForAppearance('night', false), '#171b22');
+  assert.equal(themeColorForAppearance('smart', true), '#171b22');
 });

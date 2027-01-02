@@ -349,6 +349,7 @@ body[data-appearance="paper"]:not(.is-feed-tab) .tabbar-indicator {
 /* In feed views, keep the shared topbar strictly in normal flow (only visible when an alert, Live Activity, or night moon is active) */
 body.is-feed-tab .location-chip,
 body.is-feed-tab .tasks-shortcut-btn,
+body.is-feed-tab #dnd-toggle-btn,
 body.is-feed-tab #notif-bell-btn,
 body.is-feed-tab #settings-toggle {
   display: none;
@@ -378,9 +379,11 @@ body.is-feed-tab.has-topbar-alert .topbar {
   letter-spacing: -0.01em;
 }
 
-.nimbus-mark { width:24px; height:24px; flex:none; }
-.nl-welcome small { display:flex; align-items:center; font-weight:650; }
-.nl-welcome small::before { content:""; width:44px; height:44px; margin-right:12px; background:url('/nimbus.svg') center/contain no-repeat; }
+.location-pin {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+}
 
 .alert-pill {
   display: inline-flex;
@@ -5149,6 +5152,1781 @@ body.is-literary-tab .literary-view {
     transform: none !important;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+ * ON-SCREEN DO NOT DISTURB (FOCUS) TOGGLE + UNIFIED NEWS ACCENTS
+ * ════════════════════════════════════════════════════════════════════════ */
+
+.dnd-toggle-btn .dnd-icon-fill {
+  display: none;
+}
+
+.dnd-toggle-btn.is-dnd-on .dnd-icon-outline,
+.dnd-toggle-btn.is-dnd-scheduled .dnd-icon-outline {
+  display: none;
+}
+
+.dnd-toggle-btn.is-dnd-on .dnd-icon-fill,
+.dnd-toggle-btn.is-dnd-scheduled .dnd-icon-fill {
+  display: block;
+}
+
+.dnd-toggle-btn.is-dnd-on {
+  background: rgba(99, 102, 241, 0.28);
+  border-color: rgba(129, 140, 248, 0.56);
+  color: #c7d2fe;
+}
+
+body[data-appearance="paper"] .dnd-toggle-btn.is-dnd-on {
+  background: rgba(79, 70, 229, 0.14);
+  border-color: rgba(79, 70, 229, 0.36);
+  color: #4338ca;
+}
+
+body[data-appearance="paper"]:not(.is-feed-tab) .dnd-toggle-btn.is-dnd-on {
+  background: rgba(99, 102, 241, 0.34);
+  border-color: rgba(165, 180, 252, 0.56);
+  color: #e0e7ff;
+}
+
+.dnd-toggle-btn.is-dnd-scheduled:not(.is-dnd-on) {
+  border-color: rgba(129, 140, 248, 0.38);
+  color: #a5b4fc;
+}
+
+body[data-appearance="paper"] .dnd-toggle-btn.is-dnd-scheduled:not(.is-dnd-on) {
+  border-color: rgba(79, 70, 229, 0.28);
+  color: #4f46e5;
+}
+
+.chip-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--hairline);
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+
+#view-news.is-tech-section .feed-title {
+  color: var(--accent-tech);
+}
+
+#view-news.is-tech-section .feed-filter-btn.is-active {
+  background: var(--accent-tech);
+}
+
+.feed-filter-btn[hidden],
+.feed-btn[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 420px) {
+  .feed-utility-slot {
+    gap: 6px;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * SOFT NEUMORPHISM & DARK NEUMORPHISM DESIGN SYSTEM
+ * Reference: Matte extruded surfaces, debossed wells, inset analog dial,
+ * framed natural photography, charcoal ink, organic stone accents.
+ * Pure box-shadow (zero backdrop-filter blur) — silky smooth on tablets.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+/* Hide neumorphic-only Home elements in Glass / Editorial modes */
+.neu-clock-dial,
+.card-scene-layer,
+.card-scene-scrim {
+  display: none;
+}
+
+.home-photo-stage {
+  display: contents;
+}
+
+.clock-copy {
+  min-width: 0;
+}
+
+/* ── Light Soft Neumorphism tokens ── */
+body[data-appearance="soft"] {
+  --bg-base: #e5e8ec;
+  --text-main: #232730;
+  --text-soft: #454d5b;
+  --text-muted: #646c7a;
+  --glass-bg: #e8ebef;
+  --glass-bg-strong: #e8ebef;
+  --glass-bg-hover: #edf0f4;
+  --glass-border: rgba(255, 255, 255, 0.56);
+  --glass-highlight: -7px -7px 16px rgba(255, 255, 255, 0.92);
+  --glass-shadow: 8px 8px 18px rgba(174, 182, 194, 0.52);
+  --dock-bg: #e8ebef;
+  --dock-active: #e2e6eb;
+  --dock-text: #646c7a;
+  --dock-text-active: #232730;
+  --accent: #3b6b9c;
+  --accent-tasks: #5b8a68;
+  --accent-tech: #5b63c9;
+  --accent-tech-soft: rgba(91, 99, 201, 0.14);
+  --sheet-bg: #e7eaee;
+  --card-bg: #e8ebef;
+  --card-border: rgba(255, 255, 255, 0.58);
+  --hairline: rgba(35, 39, 48, 0.08);
+  --positive: #3e7a52;
+  --negative: #b84a58;
+  --warning: #b36b1b;
+
+  --neu-surface: #e8ebef;
+  --neu-well: #e2e6eb;
+  --neu-raised: 8px 8px 18px #c6ccd4, -8px -8px 18px #ffffff;
+  --neu-raised-sm: 5px 5px 12px #c8ced6, -5px -5px 12px #ffffff;
+  --neu-raised-xs: 3px 3px 7px #cbd1d9, -3px -3px 7px #ffffff;
+  --neu-inset: inset 4px 4px 9px #c7cdd5, inset -4px -4px 9px #ffffff;
+  --neu-inset-sm: inset 3px 3px 6px #c8ced6, inset -3px -3px 6px #ffffff;
+  --neu-edge: rgba(255, 255, 255, 0.6);
+  --neu-dial-tick: #78808f;
+  --neu-dial-hand: #232730;
+  --neu-dial-cap: #cc6e77;
+  --neu-scrim: linear-gradient(180deg, rgba(16, 20, 26, 0.04) 0%, rgba(16, 20, 26, 0.08) 42%, rgba(16, 20, 26, 0.58) 78%, rgba(16, 20, 26, 0.78) 100%);
+  --neu-quote-accent: #fde68a;
+}
+
+/* ── Dark Neumorphism tokens ── */
+body[data-appearance="night"] {
+  --bg-base: #171b22;
+  --text-main: #e8ecf2;
+  --text-soft: #bcc4d2;
+  --text-muted: #8590a3;
+  --glass-bg: #1c212a;
+  --glass-bg-strong: #1e232d;
+  --glass-bg-hover: #232934;
+  --glass-border: rgba(255, 255, 255, 0.045);
+  --glass-highlight: -6px -6px 14px rgba(40, 47, 60, 0.45);
+  --glass-shadow: 8px 8px 18px rgba(10, 12, 16, 0.78);
+  --dock-bg: #1c212a;
+  --dock-active: #161a21;
+  --dock-text: #8590a3;
+  --dock-text-active: #f0f4f8;
+  --accent: #7da6d4;
+  --accent-tasks: #6fb087;
+  --accent-tech: #8b93e6;
+  --accent-tech-soft: rgba(139, 147, 230, 0.16);
+  --sheet-bg: #1b2029;
+  --card-bg: #1c212a;
+  --card-border: rgba(255, 255, 255, 0.045);
+  --hairline: rgba(255, 255, 255, 0.07);
+  --positive: #70c48b;
+  --negative: #e07b87;
+  --warning: #e0a054;
+
+  --neu-surface: #1c212a;
+  --neu-well: #161a21;
+  --neu-raised: 8px 8px 18px #0f1218, -7px -7px 16px #252b36;
+  --neu-raised-sm: 5px 5px 12px #0f1218, -4px -4px 10px #252b36;
+  --neu-raised-xs: 3px 3px 7px #0f1218, -3px -3px 7px #252b36;
+  --neu-inset: inset 4px 4px 9px #0e1116, inset -4px -4px 9px #232833;
+  --neu-inset-sm: inset 3px 3px 6px #0e1116, inset -3px -3px 6px #232833;
+  --neu-edge: rgba(255, 255, 255, 0.04);
+  --neu-dial-tick: #78849a;
+  --neu-dial-hand: #e8ecf2;
+  --neu-dial-cap: #e07b87;
+  --neu-scrim: linear-gradient(180deg, rgba(8, 10, 14, 0.08) 0%, rgba(8, 10, 14, 0.16) 44%, rgba(8, 10, 14, 0.68) 78%, rgba(8, 10, 14, 0.86) 100%);
+  --neu-quote-accent: #f6c977;
+}
+
+/* Disable backdrop-filter blur completely on Soft & Night Neumorphism (crisp matte + fast!) */
+body[data-appearance="soft"] .env-widget,
+body[data-appearance="soft"] .location-chip,
+body[data-appearance="soft"] .tasks-shortcut-btn,
+body[data-appearance="soft"] .icon-circle-btn,
+body[data-appearance="soft"] .tabbar,
+body[data-appearance="soft"] .modal-sheet,
+body[data-appearance="soft"] .sleep-popover,
+body[data-appearance="soft"] .breaking-band,
+body[data-appearance="soft"] .notif-centre,
+body[data-appearance="soft"] .notif-banner,
+body[data-appearance="night"] .env-widget,
+body[data-appearance="night"] .location-chip,
+body[data-appearance="night"] .tasks-shortcut-btn,
+body[data-appearance="night"] .icon-circle-btn,
+body[data-appearance="night"] .tabbar,
+body[data-appearance="night"] .modal-sheet,
+body[data-appearance="night"] .sleep-popover,
+body[data-appearance="night"] .breaking-band,
+body[data-appearance="night"] .notif-centre,
+body[data-appearance="night"] .notif-banner {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Hide full-bleed background scene on Home in Soft & Night (framed inside hero photo card) */
+body[data-appearance="soft"]:not(.is-feed-tab):not(.is-literary-tab) .scene-layer,
+body[data-appearance="soft"]:not(.is-feed-tab):not(.is-literary-tab) .vignette-scrim,
+body[data-appearance="soft"]:not(.is-feed-tab):not(.is-literary-tab) .night-scrim,
+body[data-appearance="night"]:not(.is-feed-tab):not(.is-literary-tab) .scene-layer,
+body[data-appearance="night"]:not(.is-feed-tab):not(.is-literary-tab) .vignette-scrim,
+body[data-appearance="night"]:not(.is-feed-tab):not(.is-literary-tab) .night-scrim {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+body[data-appearance="soft"] .backdrop,
+body[data-appearance="night"] .backdrop {
+  background: var(--bg-base);
+}
+
+/* Topbar Neumorphic Pills */
+body[data-appearance="soft"] .location-chip,
+body[data-appearance="soft"] .tasks-shortcut-btn,
+body[data-appearance="soft"] .icon-circle-btn,
+body[data-appearance="night"] .location-chip,
+body[data-appearance="night"] .tasks-shortcut-btn,
+body[data-appearance="night"] .icon-circle-btn {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised-sm);
+  color: var(--text-main);
+}
+
+body[data-appearance="soft"] .icon-circle-btn:active,
+body[data-appearance="soft"] .location-chip:active,
+body[data-appearance="soft"] .tasks-shortcut-btn:active,
+body[data-appearance="night"] .icon-circle-btn:active,
+body[data-appearance="night"] .location-chip:active,
+body[data-appearance="night"] .tasks-shortcut-btn:active {
+  box-shadow: var(--neu-inset-sm);
+  transform: scale(0.97);
+}
+
+body[data-appearance="soft"] .location-pin,
+body[data-appearance="night"] .location-pin {
+  color: var(--accent);
+}
+
+body[data-appearance="soft"] .tasks-shortcut-badge,
+body[data-appearance="night"] .tasks-shortcut-badge {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+  color: var(--accent-tasks);
+}
+
+body[data-appearance="soft"] .dnd-toggle-btn.is-dnd-on,
+body[data-appearance="night"] .dnd-toggle-btn.is-dnd-on {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+  border-color: rgba(91, 99, 201, 0.25);
+  color: var(--accent-tech);
+}
+
+body[data-appearance="soft"] .dnd-toggle-btn.is-dnd-scheduled:not(.is-dnd-on),
+body[data-appearance="night"] .dnd-toggle-btn.is-dnd-scheduled:not(.is-dnd-on) {
+  color: var(--accent-tech);
+  border-color: var(--neu-edge);
+}
+
+body[data-appearance="soft"] .sleep-popover,
+body[data-appearance="night"] .sleep-popover {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised);
+  color: var(--text-main);
+}
+
+body[data-appearance="soft"] .sleep-popover-btn,
+body[data-appearance="night"] .sleep-popover-btn {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+  color: var(--text-main);
+}
+
+/* Sculptural Home Composition (Soft & Night) */
+body[data-appearance="soft"] .tab-view-home,
+body[data-appearance="night"] .tab-view-home {
+  color: var(--text-main);
+  padding: calc(64px + env(safe-area-inset-top)) var(--sp-4) calc(94px + env(safe-area-inset-bottom));
+}
+
+body[data-appearance="soft"] .home-shell,
+body[data-appearance="night"] .home-shell {
+  justify-content: space-between;
+  gap: 16px;
+}
+
+body[data-appearance="soft"] .home-canvas,
+body[data-appearance="night"] .home-canvas {
+  display: none;
+}
+
+body[data-appearance="soft"] .home-hero-row,
+body[data-appearance="night"] .home-hero-row {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.43fr) minmax(0, 0.57fr);
+  gap: 18px;
+  align-items: stretch;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* Give outer neumorphic shadows generous breathing room inside scroll containers */
+body[data-appearance="soft"] .feed-scroll,
+body[data-appearance="night"] .feed-scroll {
+  padding: 6px 10px 26px;
+}
+
+body[data-appearance="soft"] .appearance-head,
+body[data-appearance="night"] .appearance-head {
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px 10px;
+}
+
+body[data-appearance="soft"] .appearance-head .feed-meta,
+body[data-appearance="night"] .appearance-head .feed-meta {
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.feed-chips-scroll::-webkit-scrollbar {
+  display: none;
+}
+.feed-chips-scroll {
+  scrollbar-width: none;
+}
+
+/* Left Sculptural Clock Card — Horological Side-by-Side Timepiece */
+body[data-appearance="soft"] .clock-block,
+body[data-appearance="night"] .clock-block {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge);
+  border-radius: 30px;
+  box-shadow: var(--neu-raised);
+  padding: 20px 26px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 28px);
+  min-width: 0;
+  min-height: 0;
+}
+
+body[data-appearance="soft"] .clock-copy,
+body[data-appearance="night"] .clock-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+body[data-appearance="soft"] .neu-clock-dial,
+body[data-appearance="night"] .neu-clock-dial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(92px, 11.5vw, 128px);
+  height: clamp(92px, 11.5vw, 128px);
+  border-radius: 50%;
+  background: var(--neu-well);
+  border: 1px solid var(--neu-edge);
+  box-shadow: inset 5px 5px 11px #c3cad3, inset -5px -5px 11px #ffffff;
+  flex-shrink: 0;
+}
+
+body[data-appearance="night"] .neu-clock-dial {
+  box-shadow: inset 5px 5px 11px #0d1015, inset -5px -5px 11px #242a35;
+}
+
+.neu-clock-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.neu-clock-ticks line {
+  stroke: var(--neu-dial-tick);
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+.neu-hand {
+  stroke: var(--neu-dial-hand);
+  stroke-linecap: round;
+}
+
+.neu-hand-hour {
+  stroke-width: 2.6;
+}
+
+.neu-hand-min {
+  stroke-width: 1.6;
+  opacity: 0.88;
+}
+
+.neu-clock-cap {
+  fill: var(--neu-dial-cap);
+}
+
+body[data-appearance="soft"] .clock-hm,
+body[data-appearance="night"] .clock-hm {
+  font-weight: 260;
+  font-size: clamp(50px, 6.4vw, 82px);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: var(--text-main);
+  text-shadow: none;
+}
+
+body[data-appearance="soft"] .clock-date,
+body[data-appearance="night"] .clock-date {
+  color: var(--text-muted);
+  text-shadow: none;
+  font-weight: 500;
+  font-size: clamp(13.5px, 1.55vw, 17px);
+  margin-top: 8px;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+/* Right Framed Photography + Literary Clock Quote Card */
+body[data-appearance="soft"] .home-photo-stage,
+body[data-appearance="night"] .home-photo-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised);
+  padding: 8px;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+  transition: transform var(--t-press) var(--ease-apple);
+}
+
+body[data-appearance="soft"] .home-photo-stage:active,
+body[data-appearance="night"] .home-photo-stage:active {
+  transform: scale(0.99);
+}
+
+body[data-appearance="soft"] .card-scene-layer,
+body[data-appearance="night"] .card-scene-layer {
+  display: block;
+  position: absolute;
+  inset: 8px;
+  border-radius: 22px;
+  background-size: cover;
+  background-position: center 40%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 6s ease;
+}
+
+body[data-appearance="soft"] .card-scene-layer.is-visible,
+body[data-appearance="night"] .card-scene-layer.is-visible {
+  opacity: 1;
+}
+
+body[data-appearance="soft"] .card-scene-scrim,
+body[data-appearance="night"] .card-scene-scrim {
+  display: block;
+  position: absolute;
+  inset: 8px;
+  border-radius: 22px;
+  background: var(--neu-scrim);
+  pointer-events: none;
+}
+
+body[data-appearance="soft"] .home-lit-quote,
+body[data-appearance="night"] .home-lit-quote {
+  position: relative;
+  z-index: 2;
+  background: none;
+  padding: 16px 20px 18px;
+  margin: 0;
+  max-width: 100%;
+  width: 100%;
+  border-radius: 22px;
+  align-items: flex-start;
+  text-align: left;
+  color: rgba(252, 253, 255, 0.96);
+}
+
+body[data-appearance="soft"] .home-lit-text .lit-time-mark,
+body[data-appearance="night"] .home-lit-text .lit-time-mark {
+  color: var(--neu-quote-accent);
+}
+
+/* Environmental Widgets — Matte Extruded Cards + Inset Tracks */
+body[data-appearance="soft"] .env-widget,
+body[data-appearance="night"] .env-widget {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised);
+  color: var(--text-main);
+  border-radius: 26px;
+}
+
+body[data-appearance="soft"] .env-widget:active,
+body[data-appearance="night"] .env-widget:active {
+  box-shadow: var(--neu-inset-sm);
+  transform: scale(0.985);
+}
+
+body[data-appearance="soft"] .weather-split-outdoor:active,
+body[data-appearance="soft"] .weather-split-indoor:active,
+body[data-appearance="night"] .weather-split-outdoor:active,
+body[data-appearance="night"] .weather-split-indoor:active {
+  background: rgba(128, 138, 152, 0.08);
+}
+
+body[data-appearance="soft"] .weather-split-divider,
+body[data-appearance="night"] .weather-split-divider {
+  background: var(--hairline);
+}
+
+body[data-appearance="soft"] .weather-eyebrow,
+body[data-appearance="soft"] .indoor-label,
+body[data-appearance="soft"] .env-title,
+body[data-appearance="soft"] .weather-feels,
+body[data-appearance="soft"] .weather-stats,
+body[data-appearance="soft"] .indoor-hum-word,
+body[data-appearance="soft"] .env-sub,
+body[data-appearance="soft"] .precip-prob,
+body[data-appearance="night"] .weather-eyebrow,
+body[data-appearance="night"] .indoor-label,
+body[data-appearance="night"] .env-title,
+body[data-appearance="night"] .weather-feels,
+body[data-appearance="night"] .weather-stats,
+body[data-appearance="night"] .indoor-hum-word,
+body[data-appearance="night"] .env-sub,
+body[data-appearance="night"] .precip-prob {
+  color: var(--text-muted);
+}
+
+body[data-appearance="soft"] .weather-cond,
+body[data-appearance="soft"] .weather-stat-item strong,
+body[data-appearance="soft"] .indoor-hum-row strong,
+body[data-appearance="night"] .weather-cond,
+body[data-appearance="night"] .weather-stat-item strong,
+body[data-appearance="night"] .indoor-hum-row strong {
+  color: var(--text-soft);
+}
+
+body[data-appearance="soft"] .aqi-scale-track,
+body[data-appearance="night"] .aqi-scale-track {
+  box-shadow: var(--neu-inset-sm);
+  height: 7px;
+  border-radius: 999px;
+}
+
+body[data-appearance="soft"] .aqi-scale-dot,
+body[data-appearance="night"] .aqi-scale-dot {
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  border-color: var(--neu-surface);
+}
+
+body[data-appearance="soft"] .precip-bar-track,
+body[data-appearance="night"] .precip-bar-track {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+}
+
+body[data-appearance="soft"] .precip-bar-fill,
+body[data-appearance="night"] .precip-bar-fill {
+  background: var(--accent);
+}
+
+body[data-appearance="soft"] .env-icon-aqi,
+body[data-appearance="night"] .env-icon-aqi {
+  color: var(--accent-tasks);
+}
+
+body[data-appearance="soft"] .env-icon-precip,
+body[data-appearance="night"] .env-icon-precip {
+  color: var(--accent);
+}
+
+body[data-appearance="soft"] .indoor-house-svg,
+body[data-appearance="night"] .indoor-house-svg {
+  color: #c97723;
+}
+
+body[data-appearance="soft"] .indoor-drop-svg,
+body[data-appearance="night"] .indoor-drop-svg {
+  color: var(--accent);
+}
+
+/* Raised Dock with Debossed Active Pill */
+body[data-appearance="soft"] .tabbar,
+body[data-appearance="night"] .tabbar {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised);
+}
+
+body[data-appearance="soft"] .tabbar-indicator,
+body[data-appearance="night"] .tabbar-indicator {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+}
+
+body[data-appearance="soft"] .tab-btn,
+body[data-appearance="night"] .tab-btn {
+  color: var(--dock-text);
+}
+
+body[data-appearance="soft"] .tab-btn.is-active,
+body[data-appearance="night"] .tab-btn.is-active {
+  color: var(--dock-text-active);
+}
+
+/* Photo credit subtle inside matte canvas */
+body[data-appearance="soft"] .photo-credit,
+body[data-appearance="night"] .photo-credit {
+  color: var(--text-muted);
+  text-shadow: none;
+}
+
+/* Feed / News / Markets / More / Settings / Sheets in Soft & Night */
+body[data-appearance="soft"] .feed-filter-btn,
+body[data-appearance="soft"] .feed-btn,
+body[data-appearance="night"] .feed-filter-btn,
+body[data-appearance="night"] .feed-btn {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised-xs);
+  color: var(--text-soft);
+}
+
+body[data-appearance="soft"] .feed-filter-btn.is-active,
+body[data-appearance="night"] .feed-filter-btn.is-active {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+body[data-appearance="soft"] #view-news.is-tech-section .feed-filter-btn.is-active,
+body[data-appearance="night"] #view-news.is-tech-section .feed-filter-btn.is-active {
+  background: var(--neu-well);
+  color: var(--accent-tech);
+}
+
+body[data-appearance="soft"] .editorial-lead,
+body[data-appearance="soft"] .editorial-card,
+body[data-appearance="soft"] .editorial-compact-row,
+body[data-appearance="soft"] .market-card,
+body[data-appearance="soft"] .appearance-card,
+body[data-appearance="soft"] .app-tile,
+body[data-appearance="soft"] .status-card,
+body[data-appearance="soft"] .info-card,
+body[data-appearance="soft"] .indoor-graph-card,
+body[data-appearance="soft"] .bambu-tile,
+body[data-appearance="soft"] .family-hero-card,
+body[data-appearance="soft"] .service-chip,
+body[data-appearance="night"] .editorial-lead,
+body[data-appearance="night"] .editorial-card,
+body[data-appearance="night"] .editorial-compact-row,
+body[data-appearance="night"] .market-card,
+body[data-appearance="night"] .appearance-card,
+body[data-appearance="night"] .app-tile,
+body[data-appearance="night"] .status-card,
+body[data-appearance="night"] .info-card,
+body[data-appearance="night"] .indoor-graph-card,
+body[data-appearance="night"] .bambu-tile,
+body[data-appearance="night"] .family-hero-card,
+body[data-appearance="night"] .service-chip {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised-sm);
+}
+
+body[data-appearance="soft"] .app-tile:active,
+body[data-appearance="soft"] .editorial-card:active,
+body[data-appearance="soft"] .editorial-lead:active,
+body[data-appearance="soft"] .market-card:active,
+body[data-appearance="night"] .app-tile:active,
+body[data-appearance="night"] .editorial-card:active,
+body[data-appearance="night"] .editorial-lead:active,
+body[data-appearance="night"] .market-card:active {
+  box-shadow: var(--neu-inset-sm);
+  transform: scale(0.985);
+}
+
+/* Debossed icon wells inside More Launcher */
+body[data-appearance="soft"] .app-tile-icon,
+body[data-appearance="night"] .app-tile-icon {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+}
+
+body[data-appearance="soft"] .tile-nott,
+body[data-appearance="night"] .tile-nott { color: #c97723; }
+body[data-appearance="soft"] .tile-live,
+body[data-appearance="night"] .tile-live { color: var(--accent); }
+body[data-appearance="soft"] .tile-home,
+body[data-appearance="night"] .tile-home { color: var(--accent-tasks); }
+body[data-appearance="soft"] .tile-family,
+body[data-appearance="night"] .tile-family { color: #cc6e77; }
+body[data-appearance="soft"] .tile-literary,
+body[data-appearance="night"] .tile-literary { color: #b58932; }
+body[data-appearance="soft"] .tile-discover,
+body[data-appearance="night"] .tile-discover { color: var(--accent-tech); }
+body[data-appearance="soft"] .tile-system,
+body[data-appearance="night"] .tile-system { color: var(--text-soft); }
+
+/* Inset segmented tracks (Appearance switcher, Notification filter, Widget Editor orient) */
+body[data-appearance="soft"] .appearance-segmented,
+body[data-appearance="night"] .appearance-segmented {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+  border: 0;
+  padding: 4px;
+}
+
+body[data-appearance="soft"] .appearance-btn,
+body[data-appearance="night"] .appearance-btn {
+  color: var(--text-muted);
+}
+
+body[data-appearance="soft"] .appearance-btn.is-active,
+body[data-appearance="night"] .appearance-btn.is-active {
+  background: var(--neu-surface);
+  color: var(--text-main);
+  box-shadow: var(--neu-raised-xs);
+  font-weight: 600;
+}
+
+/* Modal sheets, Notification Centre, Settings */
+body[data-appearance="soft"] .modal-sheet,
+body[data-appearance="soft"] .notif-centre,
+body[data-appearance="soft"] .notif-banner,
+body[data-appearance="soft"] .briefing-card,
+body[data-appearance="night"] .modal-sheet,
+body[data-appearance="night"] .notif-centre,
+body[data-appearance="night"] .notif-banner,
+body[data-appearance="night"] .briefing-card {
+  background: var(--sheet-bg);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised);
+  color: var(--text-main);
+}
+
+body[data-appearance="soft"] .sheet-close-btn,
+body[data-appearance="soft"] .notif-ghost-btn,
+body[data-appearance="soft"] .ctrl-btn,
+body[data-appearance="night"] .sheet-close-btn,
+body[data-appearance="night"] .notif-ghost-btn,
+body[data-appearance="night"] .ctrl-btn {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised-xs);
+  color: var(--text-main);
+}
+
+body[data-appearance="soft"] .ctrl-btn.is-active,
+body[data-appearance="night"] .ctrl-btn.is-active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+body[data-appearance="soft"] .settings-search,
+body[data-appearance="soft"] .settings-input,
+body[data-appearance="night"] .settings-search,
+body[data-appearance="night"] .settings-input {
+  background: var(--neu-well);
+  border: 0;
+  box-shadow: var(--neu-inset-sm);
+  color: var(--text-main);
+}
+
+body[data-appearance="soft"] .settings-group,
+body[data-appearance="soft"] .settings-list,
+body[data-appearance="soft"] .notif-item,
+body[data-appearance="night"] .settings-group,
+body[data-appearance="night"] .settings-list,
+body[data-appearance="night"] .notif-item {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised-xs);
+}
+
+body[data-appearance="soft"] .settings-nav-btn.is-active,
+body[data-appearance="night"] .settings-nav-btn.is-active {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+  color: var(--text-main);
+}
+
+body[data-appearance="soft"] .toggle-switch,
+body[data-appearance="night"] .toggle-switch {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+}
+
+body[data-appearance="soft"] .toggle-switch.is-on,
+body[data-appearance="night"] .toggle-switch.is-on {
+  background: var(--accent-tasks);
+}
+
+body[data-appearance="soft"] .toggle-switch::after,
+body[data-appearance="night"] .toggle-switch::after {
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+
+/* ── Theme-Matched Bambu Lab Live Activity Capsule & Expanded Card ── */
+body[data-appearance="soft"] .island-capsule,
+body[data-appearance="soft"] .island-expanded,
+body[data-appearance="night"] .island-capsule,
+body[data-appearance="night"] .island-expanded {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Soft Light Neumorphism */
+body[data-appearance="soft"] .island-capsule {
+  background: var(--neu-surface);
+  color: var(--text-main);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised-sm);
+}
+
+body[data-appearance="soft"] .island-capsule:active {
+  box-shadow: var(--neu-inset-sm);
+}
+
+body[data-appearance="soft"] .island-capsule.is-completed {
+  background: #e3efe7;
+  color: #214e31;
+  border-color: rgba(62, 122, 82, 0.28);
+}
+
+body[data-appearance="soft"] .island-capsule.is-paused {
+  background: #f0ebe1;
+  color: #6b3f0e;
+  border-color: rgba(179, 107, 27, 0.28);
+}
+
+body[data-appearance="soft"] .island-capsule.is-failed {
+  background: #f2e5e7;
+  color: #6e242d;
+  border-color: rgba(184, 74, 88, 0.28);
+}
+
+body[data-appearance="soft"] .island-icon { color: #3b6b9c; }
+body[data-appearance="soft"] .island-capsule.is-completed .island-icon { color: #3e7a52; }
+body[data-appearance="soft"] .island-capsule.is-paused .island-icon { color: #b36b1b; }
+body[data-appearance="soft"] .island-capsule.is-failed .island-icon { color: #b84a58; }
+
+body[data-appearance="soft"] .island-ring-bg { stroke: rgba(35, 39, 48, 0.12); }
+body[data-appearance="soft"] .island-ring-fg { stroke: #3b6b9c; }
+body[data-appearance="soft"] .island-capsule.is-completed .island-ring-fg { stroke: #3e7a52; }
+body[data-appearance="soft"] .island-capsule.is-paused .island-ring-fg { stroke: #b36b1b; }
+body[data-appearance="soft"] .island-capsule.is-failed .island-ring-fg { stroke: #b84a58; }
+body[data-appearance="soft"] .island-secondary { color: #646c7a; }
+
+body[data-appearance="soft"] .island-expanded {
+  background: var(--neu-surface);
+  color: var(--text-main);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised);
+}
+
+body[data-appearance="soft"] .island-exp-sub,
+body[data-appearance="soft"] .island-exp-cell-lbl {
+  color: #646c7a;
+}
+
+body[data-appearance="soft"] .island-exp-bar {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+}
+
+body[data-appearance="soft"] .island-exp-fill {
+  background: linear-gradient(90deg, #3b6b9c 0%, #5b89ba 100%);
+}
+
+body[data-appearance="soft"] .island-exp-fill.is-completed {
+  background: linear-gradient(90deg, #3e7a52 0%, #5b9e71 100%);
+}
+
+body[data-appearance="soft"] .island-exp-cell {
+  background: var(--neu-well);
+  box-shadow: var(--neu-inset-sm);
+}
+
+body[data-appearance="soft"] .filament-swatch {
+  border-color: rgba(35, 39, 48, 0.22);
+}
+
+/* Dark Neumorphism */
+body[data-appearance="night"] .island-capsule {
+  background: var(--neu-surface);
+  color: #eef2f8;
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised-sm);
+}
+
+body[data-appearance="night"] .island-capsule:active {
+  box-shadow: var(--neu-inset-sm);
+}
+
+body[data-appearance="night"] .island-capsule.is-completed {
+  background: #1b2822;
+  color: #d7f0df;
+  border-color: rgba(112, 196, 139, 0.28);
+}
+
+body[data-appearance="night"] .island-capsule.is-paused {
+  background: #28231a;
+  color: #f3dfb8;
+  border-color: rgba(224, 160, 84, 0.28);
+}
+
+body[data-appearance="night"] .island-capsule.is-failed {
+  background: #2a1d20;
+  color: #f2d2d6;
+  border-color: rgba(224, 123, 135, 0.3);
+}
+
+body[data-appearance="night"] .island-icon { color: #7da6d4; }
+body[data-appearance="night"] .island-capsule.is-completed .island-icon { color: #70c48b; }
+body[data-appearance="night"] .island-capsule.is-paused .island-icon { color: #e0a054; }
+body[data-appearance="night"] .island-capsule.is-failed .island-icon { color: #e07b87; }
+
+body[data-appearance="night"] .island-ring-bg { stroke: rgba(238, 242, 248, 0.14); }
+body[data-appearance="night"] .island-ring-fg { stroke: #7da6d4; }
+body[data-appearance="night"] .island-capsule.is-completed .island-ring-fg { stroke: #70c48b; }
+body[data-appearance="night"] .island-capsule.is-paused .island-ring-fg { stroke: #e0a054; }
+body[data-appearance="night"] .island-capsule.is-failed .island-ring-fg { stroke: #e07b87; }
+body[data-appearance="night"] .island-secondary { color: #8590a3; }
+
+body[data-appearance="night"] .island-expanded {
+  background: var(--neu-surface);
+  color: #eef2f8;
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised);
+}
+
+body[data-appearance="night"] .island-exp-sub,
+body[data-appearance="night"] .island-exp-cell-lbl {
+  color: #8590a3;
+}
+
+body[data-appearance="night"] .island-exp-bar {
+  background: #161a21;
+  box-shadow: var(--neu-inset-sm);
+}
+
+body[data-appearance="night"] .island-exp-fill {
+  background: linear-gradient(90deg, #5f89ba 0%, #7da6d4 100%);
+}
+
+body[data-appearance="night"] .island-exp-fill.is-completed {
+  background: linear-gradient(90deg, #4f9968 0%, #70c48b 100%);
+}
+
+body[data-appearance="night"] .island-exp-cell {
+  background: #161a21;
+  box-shadow: var(--neu-inset-sm);
+}
+
+/* Editorial / Paper (Light News Pages) */
+body[data-appearance="paper"] .island-capsule {
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+}
+
+body[data-appearance="paper"] .island-capsule.is-completed {
+  background: #ecfdf5;
+  color: #14532d;
+  border-color: rgba(21, 128, 61, 0.25);
+}
+
+body[data-appearance="paper"] .island-capsule.is-paused {
+  background: #fffbeb;
+  color: #78350f;
+  border-color: rgba(180, 83, 9, 0.25);
+}
+
+body[data-appearance="paper"] .island-capsule.is-failed {
+  background: #fef2f2;
+  color: #7f1d1d;
+  border-color: rgba(190, 18, 60, 0.25);
+}
+
+body[data-appearance="paper"] .island-icon { color: #0284c7; }
+body[data-appearance="paper"] .island-capsule.is-completed .island-icon { color: #15803d; }
+body[data-appearance="paper"] .island-capsule.is-paused .island-icon { color: #b45309; }
+body[data-appearance="paper"] .island-capsule.is-failed .island-icon { color: #be123c; }
+body[data-appearance="paper"] .island-ring-bg { stroke: rgba(15, 23, 42, 0.12); }
+body[data-appearance="paper"] .island-ring-fg { stroke: #0284c7; }
+body[data-appearance="paper"] .island-capsule.is-completed .island-ring-fg { stroke: #15803d; }
+body[data-appearance="paper"] .island-capsule.is-paused .island-ring-fg { stroke: #b45309; }
+body[data-appearance="paper"] .island-capsule.is-failed .island-ring-fg { stroke: #be123c; }
+body[data-appearance="paper"] .island-secondary { color: rgba(17, 24, 39, 0.62); }
+
+body[data-appearance="paper"] .island-expanded {
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.16);
+}
+
+body[data-appearance="paper"] .island-exp-sub,
+body[data-appearance="paper"] .island-exp-cell-lbl {
+  color: rgba(17, 24, 39, 0.6);
+}
+
+body[data-appearance="paper"] .island-exp-bar,
+body[data-appearance="paper"] .island-exp-cell {
+  background: #f1f5f9;
+}
+
+body[data-appearance="paper"] .island-exp-fill {
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+}
+
+body[data-appearance="paper"] .island-exp-fill.is-completed {
+  background: linear-gradient(90deg, #15803d 0%, #22c55e 100%);
+}
+
+body[data-appearance="paper"] .filament-swatch {
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+/* ── Auto-Hide News Header on Scroll ── */
+#view-news .feed-header {
+  max-height: 220px;
+  opacity: 1;
+  transform: translateY(0);
+  overflow: hidden;
+  transition: max-height 280ms var(--ease-apple), opacity 220ms ease, transform 280ms var(--ease-apple), padding 280ms var(--ease-apple);
+  will-change: max-height, opacity, transform;
+}
+
+#view-news.is-header-hidden .feed-header {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  transform: translateY(-18px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-news .feed-header {
+    transition: none;
+  }
+}
+
+/* ── 5-option Appearance Segmented bar (fit all 5 labels cleanly even at 360px) ── */
+.appearance-segmented.is-full {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 680px) {
+  .appearance-segmented {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 2px;
+    width: 100%;
+    padding: 3px;
+  }
+  .appearance-segmented::-webkit-scrollbar {
+    display: none;
+  }
+  .appearance-segmented .appearance-btn {
+    flex: 1 1 auto;
+    padding: 0 7px;
+    min-height: 40px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .appearance-segmented.is-full {
+    display: flex;
+    overflow-x: auto;
+  }
+  .notif-toolbar .appearance-segmented {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+}
+
+/* ── Responsive Neumorphic Home Overrides ── */
+
+/* Compact Landscape (853x533, 1024x600) */
+@media (orientation: landscape) and (max-height: 620px) {
+  body[data-appearance="soft"] .tab-view-home,
+  body[data-appearance="night"] .tab-view-home {
+    padding: calc(58px + env(safe-area-inset-top)) var(--sp-4) calc(84px + env(safe-area-inset-bottom));
+  }
+  body[data-appearance="soft"] .home-shell,
+  body[data-appearance="night"] .home-shell {
+    gap: 12px;
+  }
+  body[data-appearance="soft"] .home-hero-row,
+  body[data-appearance="night"] .home-hero-row {
+    gap: 14px;
+    grid-template-columns: minmax(270px, 0.43fr) minmax(0, 0.57fr);
+  }
+  body[data-appearance="soft"] .clock-block,
+  body[data-appearance="night"] .clock-block {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px;
+    border-radius: 26px;
+    gap: 18px;
+  }
+  body[data-appearance="soft"] .neu-clock-dial,
+  body[data-appearance="night"] .neu-clock-dial {
+    width: 96px;
+    height: 96px;
+  }
+  body[data-appearance="soft"] .clock-hm,
+  body[data-appearance="night"] .clock-hm {
+    font-size: clamp(46px, 6vw, 64px);
+    line-height: 0.96;
+  }
+  body[data-appearance="soft"] .clock-date,
+  body[data-appearance="night"] .clock-date {
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  body[data-appearance="soft"] .home-photo-stage,
+  body[data-appearance="night"] .home-photo-stage {
+    border-radius: 26px;
+    padding: 7px;
+  }
+  body[data-appearance="soft"] .card-scene-layer,
+  body[data-appearance="soft"] .card-scene-scrim,
+  body[data-appearance="night"] .card-scene-layer,
+  body[data-appearance="night"] .card-scene-scrim {
+    inset: 7px;
+    border-radius: 20px;
+  }
+  body[data-appearance="soft"] .home-lit-quote,
+  body[data-appearance="night"] .home-lit-quote {
+    padding: 12px 16px 14px;
+  }
+  body[data-appearance="soft"] .env-widget,
+  body[data-appearance="night"] .env-widget {
+    border-radius: 22px;
+    min-height: 108px;
+    padding: 12px 15px;
+  }
+  body[data-appearance="soft"] .widget-weather,
+  body[data-appearance="night"] .widget-weather {
+    padding: 0;
+    min-height: 0;
+  }
+}
+
+/* Extra-Compact Landscape (TCL TAB 8: 853x533 / 853x480) */
+@media (orientation: landscape) and (max-height: 560px) {
+  body[data-appearance="soft"] .tab-view-home,
+  body[data-appearance="night"] .tab-view-home {
+    padding: calc(52px + env(safe-area-inset-top)) var(--sp-4) calc(76px + env(safe-area-inset-bottom));
+  }
+  body[data-appearance="soft"] .home-shell,
+  body[data-appearance="night"] .home-shell {
+    gap: 10px;
+  }
+  body[data-appearance="soft"] .home-hero-row,
+  body[data-appearance="night"] .home-hero-row {
+    gap: 12px;
+    grid-template-columns: minmax(260px, 0.43fr) minmax(0, 0.57fr);
+  }
+  body[data-appearance="soft"] .clock-block,
+  body[data-appearance="night"] .clock-block {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 18px;
+    gap: 16px;
+  }
+  body[data-appearance="soft"] .neu-clock-dial,
+  body[data-appearance="night"] .neu-clock-dial {
+    width: 86px;
+    height: 86px;
+  }
+  body[data-appearance="soft"] .clock-hm,
+  body[data-appearance="night"] .clock-hm {
+    font-size: clamp(44px, 5.8vw, 56px);
+    line-height: 0.95;
+  }
+  body[data-appearance="soft"] .clock-date,
+  body[data-appearance="night"] .clock-date {
+    font-size: 13.5px;
+    margin-top: 5px;
+  }
+  body[data-appearance="soft"] .home-lit-text,
+  body[data-appearance="night"] .home-lit-text {
+    font-size: 14px !important;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  body[data-appearance="soft"] .env-widget,
+  body[data-appearance="night"] .env-widget {
+    min-height: 96px;
+    padding: 10px 14px;
+  }
+  body[data-appearance="soft"] .widget-weather,
+  body[data-appearance="night"] .widget-weather {
+    padding: 0;
+    min-height: 0;
+  }
+  body[data-appearance="soft"] .weather-split-outdoor,
+  body[data-appearance="night"] .weather-split-outdoor {
+    padding: 10px 10px 10px 14px;
+    gap: 4px;
+  }
+  body[data-appearance="soft"] .weather-split-indoor,
+  body[data-appearance="night"] .weather-split-indoor {
+    padding: 10px 12px 10px 10px;
+    gap: 4px;
+  }
+  body[data-appearance="soft"] .weather-split-divider,
+  body[data-appearance="night"] .weather-split-divider {
+    margin: 10px 0;
+  }
+  body[data-appearance="soft"] .weather-temp,
+  body[data-appearance="night"] .weather-temp {
+    font-size: 32px;
+  }
+  body[data-appearance="soft"] .env-value,
+  body[data-appearance="night"] .env-value {
+    font-size: 26px;
+  }
+  body[data-appearance="soft"] .precip-bar-track,
+  body[data-appearance="night"] .precip-bar-track {
+    height: 30px;
+  }
+}
+
+/* Portrait Tablets & Phones (360x640 – 800x1280) */
+@media (orientation: portrait) {
+  body[data-appearance="soft"] .tab-view-home,
+  body[data-appearance="night"] .tab-view-home {
+    padding: calc(60px + env(safe-area-inset-top)) var(--sp-3) calc(92px + env(safe-area-inset-bottom));
+  }
+  body[data-appearance="soft"] .home-shell,
+  body[data-appearance="night"] .home-shell {
+    gap: 12px;
+    padding-top: 4px;
+    justify-content: space-between;
+  }
+  body[data-appearance="soft"] .home-hero-row,
+  body[data-appearance="night"] .home-hero-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1 1 0;
+    min-height: 0;
+    order: 1;
+  }
+  body[data-appearance="soft"] .clock-block,
+  body[data-appearance="night"] .clock-block {
+    order: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 12px 16px;
+    border-radius: 24px;
+    flex-shrink: 0;
+  }
+  body[data-appearance="soft"] .neu-clock-dial,
+  body[data-appearance="night"] .neu-clock-dial {
+    width: 64px;
+    height: 64px;
+  }
+  body[data-appearance="soft"] .clock-hm,
+  body[data-appearance="night"] .clock-hm {
+    font-size: clamp(46px, 12vw, 76px);
+    line-height: 0.96;
+  }
+  body[data-appearance="soft"] .clock-date,
+  body[data-appearance="night"] .clock-date {
+    font-size: clamp(13px, 3.3vw, 17px);
+    margin-top: 3px;
+  }
+  body[data-appearance="soft"] .home-photo-stage,
+  body[data-appearance="night"] .home-photo-stage {
+    order: 2;
+    flex: 1 1 0;
+    min-height: 0;
+    border-radius: 26px;
+    padding: 7px;
+  }
+  body[data-appearance="soft"] .card-scene-layer,
+  body[data-appearance="soft"] .card-scene-scrim,
+  body[data-appearance="night"] .card-scene-layer,
+  body[data-appearance="night"] .card-scene-scrim {
+    inset: 7px;
+    border-radius: 20px;
+  }
+  body[data-appearance="soft"] .home-lit-quote,
+  body[data-appearance="night"] .home-lit-quote {
+    padding: 12px 14px 14px;
+  }
+  body[data-appearance="soft"] .home-widgets,
+  body[data-appearance="night"] .home-widgets {
+    order: 2;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  body[data-appearance="soft"] .widget-weather,
+  body[data-appearance="night"] .widget-weather {
+    min-height: 0;
+    padding: 0;
+    border-radius: 24px;
+  }
+  body[data-appearance="soft"] .widget-aqi,
+  body[data-appearance="soft"] .widget-precip,
+  body[data-appearance="night"] .widget-aqi,
+  body[data-appearance="night"] .widget-precip {
+    min-height: 102px;
+    padding: 11px 13px;
+    border-radius: 22px;
+  }
+}
+
+/* Narrow phones/tablets: prevent weather stats clipping next to Indoor divider */
+@media (max-width: 460px) {
+  .weather-stats {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    column-gap: 8px;
+    font-size: 11px;
+  }
+  .weather-stat-dot {
+    display: none;
+  }
+  .weather-split-outdoor .weather-art-wrap,
+  .weather-split-outdoor .weather-art,
+  .weather-split-outdoor .weather-art svg {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Short portrait (360x640, 400x560, 400x640): compact clock + readable non-clipped quote */
+@media (orientation: portrait) and (max-height: 700px) {
+  body[data-appearance="soft"] .tab-view-home,
+  body[data-appearance="night"] .tab-view-home {
+    padding-top: calc(56px + env(safe-area-inset-top));
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+  body[data-appearance="soft"] .home-shell,
+  body[data-appearance="night"] .home-shell {
+    gap: 10px;
+  }
+  body[data-appearance="soft"] .home-hero-row,
+  body[data-appearance="night"] .home-hero-row {
+    gap: 10px;
+  }
+  body[data-appearance="soft"] .clock-block,
+  body[data-appearance="night"] .clock-block {
+    padding: 9px 14px;
+    gap: 12px;
+    border-radius: 22px;
+  }
+  body[data-appearance="soft"] .neu-clock-dial,
+  body[data-appearance="night"] .neu-clock-dial {
+    width: 48px;
+    height: 48px;
+  }
+  body[data-appearance="soft"] .clock-hm,
+  body[data-appearance="night"] .clock-hm {
+    font-size: 40px;
+  }
+  body[data-appearance="soft"] .clock-date,
+  body[data-appearance="night"] .clock-date {
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  body[data-appearance="soft"] .home-lit-quote,
+  body[data-appearance="night"] .home-lit-quote {
+    padding: 8px 12px 10px;
+  }
+  body[data-appearance="soft"] .home-lit-text,
+  body[data-appearance="night"] .home-lit-text {
+    font-size: 13px !important;
+    line-height: 1.32;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  body[data-appearance="soft"] .home-lit-attr,
+  body[data-appearance="night"] .home-lit-attr {
+    font-size: 11px;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  body[data-appearance="soft"] .widget-weather,
+  body[data-appearance="night"] .widget-weather {
+    min-height: 0;
+    padding: 0;
+  }
+  body[data-appearance="soft"] .weather-split-outdoor,
+  body[data-appearance="night"] .weather-split-outdoor {
+    padding: 10px 10px 10px 14px;
+    gap: 3px;
+  }
+  body[data-appearance="soft"] .weather-split-indoor,
+  body[data-appearance="night"] .weather-split-indoor {
+    padding: 10px 12px 10px 10px;
+    gap: 3px;
+  }
+  body[data-appearance="soft"] .weather-split-divider,
+  body[data-appearance="night"] .weather-split-divider {
+    margin: 10px 0;
+  }
+  body[data-appearance="soft"] .weather-temp,
+  body[data-appearance="night"] .weather-temp {
+    font-size: 32px;
+  }
+  body[data-appearance="soft"] .weather-cond,
+  body[data-appearance="soft"] .weather-feels,
+  body[data-appearance="night"] .weather-cond,
+  body[data-appearance="night"] .weather-feels {
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+  body[data-appearance="soft"] .widget-aqi,
+  body[data-appearance="soft"] .widget-precip,
+  body[data-appearance="night"] .widget-aqi,
+  body[data-appearance="night"] .widget-precip {
+    min-height: 0;
+    padding: 9px 11px;
+    gap: 4px;
+  }
+  body[data-appearance="soft"] .env-value,
+  body[data-appearance="night"] .env-value {
+    font-size: 24px;
+  }
+  body[data-appearance="soft"] .precip-bar-track,
+  body[data-appearance="night"] .precip-bar-track {
+    height: 28px;
+  }
+}
+
+/* Extra-short toolbar-visible portrait (e.g. 400x560) */
+@media (orientation: portrait) and (max-height: 590px) {
+  body[data-appearance="soft"] .tab-view-home,
+  body[data-appearance="night"] .tab-view-home {
+    padding-top: calc(52px + env(safe-area-inset-top));
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+  body[data-appearance="soft"] .home-shell,
+  body[data-appearance="night"] .home-shell {
+    gap: 8px;
+  }
+  body[data-appearance="soft"] .home-hero-row,
+  body[data-appearance="night"] .home-hero-row {
+    gap: 8px;
+  }
+  body[data-appearance="soft"] .clock-block,
+  body[data-appearance="night"] .clock-block {
+    padding: 7px 12px;
+  }
+  body[data-appearance="soft"] .neu-clock-dial,
+  body[data-appearance="night"] .neu-clock-dial {
+    width: 42px;
+    height: 42px;
+  }
+  body[data-appearance="soft"] .clock-hm,
+  body[data-appearance="night"] .clock-hm {
+    font-size: 34px;
+  }
+  body[data-appearance="soft"] .home-lit-text,
+  body[data-appearance="night"] .home-lit-text {
+    font-size: 12px !important;
+    line-height: 1.25;
+    -webkit-line-clamp: 2;
+  }
+  body[data-appearance="soft"] .home-photo-stage,
+  body[data-appearance="night"] .home-photo-stage {
+    min-height: 0;
+    padding: 6px;
+  }
+  body[data-appearance="soft"] .card-scene-layer,
+  body[data-appearance="soft"] .card-scene-scrim,
+  body[data-appearance="night"] .card-scene-layer,
+  body[data-appearance="night"] .card-scene-scrim {
+    inset: 6px;
+    border-radius: 19px;
+  }
+  body[data-appearance="soft"] .widget-weather,
+  body[data-appearance="night"] .widget-weather {
+    min-height: 0;
+    padding: 0;
+  }
+  body[data-appearance="soft"] .weather-split-outdoor,
+  body[data-appearance="night"] .weather-split-outdoor {
+    padding: 7px 9px 7px 12px;
+    gap: 2px;
+  }
+  body[data-appearance="soft"] .weather-split-indoor,
+  body[data-appearance="night"] .weather-split-indoor {
+    padding: 7px 10px 7px 9px;
+    gap: 2px;
+  }
+  body[data-appearance="soft"] .weather-temp,
+  body[data-appearance="night"] .weather-temp {
+    font-size: 28px;
+  }
+  body[data-appearance="soft"] .weather-stats,
+  body[data-appearance="night"] .weather-stats {
+    font-size: 10.5px;
+  }
+  body[data-appearance="soft"] .widget-aqi,
+  body[data-appearance="soft"] .widget-precip,
+  body[data-appearance="night"] .widget-aqi,
+  body[data-appearance="night"] .widget-precip {
+    min-height: 0;
+    padding: 7px 10px;
+    gap: 3px;
+  }
+  body[data-appearance="soft"] .env-value,
+  body[data-appearance="night"] .env-value {
+    font-size: 22px;
+  }
+  body[data-appearance="soft"] .precip-bar-track,
+  body[data-appearance="night"] .precip-bar-track {
+    height: 20px;
+  }
+}
+
+/* Desktop wide monitors: centered sculptural gallery frame */
+@media (min-width: 1360px) {
+  body[data-appearance="soft"] .home-shell,
+  body[data-appearance="night"] .home-shell {
+    max-width: 1240px;
+    justify-content: center;
+    gap: 22px;
+  }
+  body[data-appearance="soft"] .home-hero-row,
+  body[data-appearance="night"] .home-hero-row {
+    max-height: 440px;
+    gap: 24px;
+  }
+}
+
+/* Ambient Mode: soften non-essential controls, keep sculptural clock + photo + weather */
+body[data-appearance="soft"].is-ambient .home-photo-stage,
+body[data-appearance="night"].is-ambient .home-photo-stage {
+  box-shadow: var(--neu-raised);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * FUTURISTIC ZEN STUDIO ARTWORK MODE & GALLERY NAV PILL
+ * Seamless matte hero card blending right-aligned sculptural artwork
+ * with clean negative-space typography on the left.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+.neu-scene-nav {
+  display: none;
+}
+
+body[data-appearance="soft"] .neu-scene-nav,
+body[data-appearance="night"] .neu-scene-nav {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge);
+  box-shadow: var(--neu-raised-sm);
+}
+
+.neu-scene-nav-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: box-shadow 140ms ease, color 140ms ease, transform 120ms var(--ease-apple);
+}
+
+.neu-scene-nav-btn:active {
+  box-shadow: var(--neu-inset-sm);
+  color: var(--text-main);
+  transform: scale(0.94);
+}
+
+/* Soft Light Futuristic Studio */
+body[data-appearance="soft"].is-futuristic-art .home-photo-stage {
+  padding: 0;
+  background: #e6e9ed;
+  align-items: flex-start;
+}
+
+body[data-appearance="soft"].is-futuristic-art .card-scene-layer {
+  inset: 0;
+  border-radius: inherit;
+  background-position: right center;
+  background-size: cover;
+  transition: opacity 1.1s ease;
+}
+
+body[data-appearance="soft"].is-futuristic-art .card-scene-scrim {
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(230, 233, 237, 0.88) 0%, rgba(230, 233, 237, 0.54) 44%, rgba(230, 233, 237, 0) 68%);
+}
+
+body[data-appearance="soft"].is-futuristic-art .home-lit-quote {
+  max-width: 62%;
+  padding: 22px 24px;
+  color: #232730;
+  align-items: flex-start;
+  text-align: left;
+}
+
+body[data-appearance="soft"].is-futuristic-art .home-lit-text {
+  color: #232730;
+  text-shadow: none;
+  font-weight: 400;
+}
+
+body[data-appearance="soft"].is-futuristic-art .home-lit-text .lit-time-mark {
+  color: #b85d19;
+  text-shadow: none;
+  font-weight: 700;
+}
+
+body[data-appearance="soft"].is-futuristic-art .home-lit-attr {
+  color: #5b6472;
+  text-shadow: none;
+  font-weight: 500;
+}
+
+/* Dark Slate Futuristic Studio */
+body[data-appearance="night"].is-futuristic-art .home-photo-stage {
+  padding: 0;
+  background: #1c212a;
+  align-items: flex-start;
+}
+
+body[data-appearance="night"].is-futuristic-art .card-scene-layer {
+  inset: 0;
+  border-radius: inherit;
+  background-position: right center;
+  background-size: cover;
+  transition: opacity 1.1s ease;
+}
+
+body[data-appearance="night"].is-futuristic-art .card-scene-scrim {
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(28, 33, 42, 0.88) 0%, rgba(28, 33, 42, 0.52) 46%, rgba(28, 33, 42, 0) 70%);
+}
+
+body[data-appearance="night"].is-futuristic-art .home-lit-quote {
+  max-width: 62%;
+  padding: 22px 24px;
+  color: #eef2f8;
+  align-items: flex-start;
+  text-align: left;
+}
+
+body[data-appearance="night"].is-futuristic-art .home-lit-text {
+  color: #eef2f8;
+  text-shadow: none;
+}
+
+body[data-appearance="night"].is-futuristic-art .home-lit-text .lit-time-mark {
+  color: #f6c977;
+  text-shadow: none;
+}
+
+body[data-appearance="night"].is-futuristic-art .home-lit-attr {
+  color: #9ba5b8;
+  text-shadow: none;
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  body[data-appearance="soft"].is-futuristic-art .home-lit-quote,
+  body[data-appearance="night"].is-futuristic-art .home-lit-quote {
+    max-width: 64%;
+    padding: 16px 18px;
+  }
+  body[data-appearance="soft"] .neu-scene-nav,
+  body[data-appearance="night"] .neu-scene-nav {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+@media (orientation: portrait) {
+  body[data-appearance="soft"].is-futuristic-art .home-lit-quote,
+  body[data-appearance="night"].is-futuristic-art .home-lit-quote {
+    max-width: 68%;
+    padding: 16px 18px;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 700px) {
+  body[data-appearance="soft"].is-futuristic-art .home-lit-quote,
+  body[data-appearance="night"].is-futuristic-art .home-lit-quote {
+    max-width: 72%;
+    padding: 10px 14px;
+  }
+  body[data-appearance="soft"] .neu-scene-nav,
+  body[data-appearance="night"] .neu-scene-nav {
+    right: 10px;
+    bottom: 10px;
+    padding: 3px;
+  }
+  .neu-scene-nav-btn {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 590px) {
+  body[data-appearance="soft"] .neu-scene-nav,
+  body[data-appearance="night"] .neu-scene-nav {
+    display: none;
+  }
+}
+
+.nimbus-mark { width:24px; height:24px; flex:none; }
+.nl-welcome small { display:flex; align-items:center; font-weight:650; }
+.nl-welcome small::before { content:""; width:44px; height:44px; margin-right:12px; background:url('/nimbus.svg') center/contain no-repeat; }
 .nl-welcome {position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;overflow:auto;z-index:2147483646;background:rgba(4,12,24,.87);color:white;padding:16px;font:17px/1.5 system-ui,sans-serif}
 .nl-welcome>div {margin:auto;max-width:480px;padding:28px;border:1px solid #45607b;border-radius:26px;background:#122338}
 .nl-welcome small {letter-spacing:3px;color:#88ead6}

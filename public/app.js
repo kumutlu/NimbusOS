@@ -26,8 +26,8 @@ import {
   resetV4Section,
   saveV4Prefs,
 } from './deviceStore.js';
-import { shouldShowBanner } from './dnd.js';
-import { filterAndRankTechNews, filterAndRankWorldNews } from './personalisation.js';
+import { isDndActive, isInQuietHours, shouldShowBanner } from './dnd.js';
+import { filterAndRankTechNews, filterAndRankWorldNews, mergeNewsFeeds } from './personalisation.js';
 import { WIDGET_REGISTRY, moveWidget, setWidgetSize, toggleWidgetVisibility } from './widgets.js';
 import { buildBriefing, detectDueBriefing, dismissBriefingKey } from './briefing.js';
 import { renderSettingsDetail, renderSettingsNav } from './settingsUi.js';
@@ -62,6 +62,21 @@ import {
   listAvailableClimateSensors,
   resolveIndoorReading,
 } from './indoorClimate.js';
+
+const FUTURISTIC_SCENES_LIGHT = [
+  { proxyUrl: '/art/futuristic-light-01.jpg', title: 'Zen Stones', source: 'NimbusOS Studio' },
+  { proxyUrl: '/art/futuristic-light-02.jpg', title: 'Frosted Torus', source: 'NimbusOS Studio' },
+  { proxyUrl: '/art/futuristic-light-03.jpg', title: 'Alabaster & Amber', source: 'NimbusOS Studio' },
+  { proxyUrl: '/art/futuristic-light-04.jpg', title: 'Ceramic Vessel', source: 'NimbusOS Studio' },
+  { proxyUrl: '/art/futuristic-light-05.jpg', title: 'Glass Pebbles', source: 'NimbusOS Studio' },
+  { proxyUrl: '/art/futuristic-light-06.jpg', title: 'Travertine Arch', source: 'NimbusOS Studio' },
+];
+const FUTURISTIC_SCENES_DARK = [
+  { proxyUrl: '/art/futuristic-dark-01.jpg', title: 'Obsidian Zen', source: 'NimbusOS Studio' },
+  { proxyUrl: '/art/futuristic-dark-02.jpg', title: 'Smoked Torus', source: 'NimbusOS Studio' },
+  { proxyUrl: '/art/futuristic-dark-03.jpg', title: 'Basalt Moon', source: 'NimbusOS Studio' },
+  { proxyUrl: '/art/futuristic-dark-04.jpg', title: 'Slate Prisms', source: 'NimbusOS Studio' },
+];
 
 const WEATHER_POLL_MS = 5 * 60 * 1000;
 const BREAKING_POLL_MS = 90 * 1000;
@@ -148,6 +163,7 @@ const el = {
   notifBellBtn: document.getElementById('notif-bell-btn'),
   notifBadge: document.getElementById('notif-badge'),
   notifBadgesAll: [...document.querySelectorAll('.js-notif-badge')],
+  dndToggleBtns: [...document.querySelectorAll('[data-toggle-dnd]')],
   feedNotifBtns: [...document.querySelectorAll('[data-open-notif]')],
   feedSettingsBtns: [...document.querySelectorAll('[data-open-settings]')],
   settingsToggle: document.getElementById('settings-toggle'),
@@ -201,6 +217,13 @@ const el = {
 
   // Home
   homeCanvas: document.getElementById('home-canvas'),
+  homePhotoStage: document.getElementById('home-photo-stage'),
+  homeScenePrev: document.getElementById('home-scene-prev'),
+  homeSceneNext: document.getElementById('home-scene-next'),
+  cardSceneA: document.getElementById('home-card-scene-a'),
+  cardSceneB: document.getElementById('home-card-scene-b'),
+  dialHourHand: document.getElementById('dial-hour-hand'),
+  dialMinHand: document.getElementById('dial-min-hand'),
   clockHm: document.getElementById('clock-hm'),
   clockDate: document.getElementById('clock-date'),
   homeLitQuote: document.getElementById('home-lit-quote'),
@@ -298,14 +321,13 @@ const el = {
 
   // Tabs
   viewHome: document.getElementById('view-home'),
-  viewWorld: document.getElementById('view-world'),
-  viewTech: document.getElementById('view-tech'),
+  viewNews: document.getElementById('view-news'),
   viewMarkets: document.getElementById('view-markets'),
   viewLiterary: document.getElementById('view-literary'),
   viewMore: document.getElementById('view-more'),
   tabbarIndicator: document.getElementById('tabbar-indicator'),
   tabButtons: [...document.querySelectorAll('.tab-btn')],
-  tabWorldDot: document.getElementById('tab-world-dot'),
+  tabNewsDot: document.getElementById('tab-news-dot'),
 
   // Literary Clock
   litBackBtn: document.getElementById('lit-back-btn'),
@@ -335,24 +357,20 @@ const el = {
   litLangLabel: document.getElementById('lit-lang-label'),
   litSaverHint: document.getElementById('lit-saver-hint'),
 
-  // World & Tech & Markets
-  worldDate: document.getElementById('world-date'),
-  worldUpdated: document.getElementById('world-updated'),
-  worldRefresh: document.getElementById('world-refresh'),
-  worldPrefsBtn: document.getElementById('world-prefs-btn'),
-  worldModeBtns: [...document.querySelectorAll('[data-world-mode]')],
-  worldBanner: document.getElementById('world-banner'),
-  worldBreakingWrap: document.getElementById('world-breaking-wrap'),
-  worldBreakingList: document.getElementById('world-breaking-list'),
-  worldList: document.getElementById('world-list'),
-  techDate: document.getElementById('tech-date'),
-  techUpdated: document.getElementById('tech-updated'),
-  techRefresh: document.getElementById('tech-refresh'),
-  techModeBtns: [...document.querySelectorAll('[data-tech-mode]')],
-  techFilterAi: document.getElementById('tech-filter-ai'),
-  techTopicsBtn: document.getElementById('tech-topics-btn'),
-  techBanner: document.getElementById('tech-banner'),
-  techList: document.getElementById('tech-list'),
+  // Unified News & Markets
+  newsDate: document.getElementById('news-date'),
+  newsUpdated: document.getElementById('news-updated'),
+  newsRefresh: document.getElementById('news-refresh'),
+  newsPrefsBtn: document.getElementById('news-prefs-btn'),
+  newsSectionBtns: [...document.querySelectorAll('[data-news-section]')],
+  newsModeBtns: [...document.querySelectorAll('[data-news-mode]')],
+  newsModeFollowing: document.getElementById('news-mode-following'),
+  newsFilterAi: document.getElementById('news-filter-ai'),
+  newsBanner: document.getElementById('news-banner'),
+  newsBreakingWrap: document.getElementById('news-breaking-wrap'),
+  newsBreakingList: document.getElementById('news-breaking-list'),
+  newsList: document.getElementById('news-list'),
+  newsScroll: document.querySelector('#view-news .feed-scroll'),
   marketsUpdated: document.getElementById('markets-updated'),
   marketsRefresh: document.getElementById('markets-refresh'),
   marketsRangeBtns: [...document.querySelectorAll('[data-market-range]')],
@@ -439,8 +457,11 @@ const state = {
   wakeLock: null,
   keepAwake: false,
   activeSceneLayer: 'a',
+  activeCardLayer: 'a',
   scenes: [],
   sceneIndex: -1,
+  artIndex: 0,
+  lastArtPool: null,
   sceneTimer: null,
   currentSceneCategory: null,
   currentPhotoCredit: '—',
@@ -470,6 +491,8 @@ const state = {
   activeBriefingKey: null,
   // Data payloads
   lastWeatherPayload: null,
+  weatherRetryTimer: null,
+  weatherFastRetries: 0,
   worldPayload: null,
   techPayload: null,
   marketsPayload: null,
@@ -692,8 +715,6 @@ function applyLanguageToDom() {
   if (el.weOrientLand) el.weOrientLand.textContent = v.widgetLandscape;
   if (el.weOrientPort) el.weOrientPort.textContent = v.widgetPortrait;
   if (el.weRestoreBtn) el.weRestoreBtn.textContent = v.widgetRestoreDefault;
-  if (el.worldPrefsBtn) el.worldPrefsBtn.textContent = v.personalise;
-  if (el.techTopicsBtn) el.techTopicsBtn.textContent = v.topics;
   if (el.marketsWatchlistBtn) el.marketsWatchlistBtn.textContent = v.watchlist;
   if (el.moreBriefingBtn) el.moreBriefingBtn.textContent = v.briefingBtn;
   if (el.briefingDismiss) el.briefingDismiss.textContent = v.briefingDismiss;
@@ -703,6 +724,8 @@ function applyLanguageToDom() {
   if (el.indoorStaleDot) el.indoorStaleDot.title = v.indoorStatusStale;
   if (el.sleepCurtain) el.sleepCurtain.setAttribute('aria-label', v.sleepCurtainAria);
   if (el.homeLitQuote) el.homeLitQuote.setAttribute('aria-label', v.ariaOpenLitQuote);
+  if (el.homeScenePrev) el.homeScenePrev.setAttribute('aria-label', d.artPrevAria || 'Previous artwork');
+  if (el.homeSceneNext) el.homeSceneNext.setAttribute('aria-label', d.artNextAria || 'Next artwork');
   if (el.homeLocationChip) el.homeLocationChip.setAttribute('aria-label', v.ariaLocationSettings);
   if (el.notifBellBtn) { el.notifBellBtn.setAttribute('aria-label', v.ariaNotifBell); el.notifBellBtn.title = v.ariaNotifBell; }
   if (el.settingsToggle) { el.settingsToggle.setAttribute('aria-label', v.ariaSettingsBtn); el.settingsToggle.title = v.ariaSettingsBtn; }
@@ -710,17 +733,8 @@ function applyLanguageToDom() {
   for (const b of el.feedSettingsBtns) b.setAttribute('aria-label', v.ariaSettingsBtn);
   if (el.breakingDismiss) el.breakingDismiss.setAttribute('aria-label', v.ariaDismiss);
   if (el.notifBannerDismiss) el.notifBannerDismiss.setAttribute('aria-label', v.ariaDismiss);
-  for (const b of el.worldModeBtns) {
-    const m = b.dataset.worldMode;
-    b.textContent = m === 'for_you' ? v.forYou : m === 'latest' ? v.latest : v.following;
-    b.classList.toggle('is-active', prefs.worldNews.viewMode === m);
-  }
-  for (const b of el.techModeBtns) {
-    const m = b.dataset.techMode;
-    b.textContent = m === 'for_you' ? v.forYou : v.latest;
-    b.classList.toggle('is-active', prefs.techAi.viewMode === m);
-  }
-  el.techFilterAi?.classList.toggle('is-active', Boolean(prefs.techAi.aiOnly));
+  syncNewsControlsUi();
+  syncDndUi();
   for (const b of el.marketsRangeBtns) {
     const rKey = b.dataset.marketRange;
     if (v.rangeLabels?.[rKey]) b.textContent = v.rangeLabels[rKey];
@@ -731,11 +745,69 @@ function applyLanguageToDom() {
   positionTabIndicator(false);
 }
 
+function getNewsSection() {
+  const sec = prefs.news?.section;
+  return sec === 'world' || sec === 'tech' ? sec : 'all';
+}
+
+function syncNewsControlsUi() {
+  const v = v4();
+  const section = getNewsSection();
+  const activeMode = section === 'tech' ? (prefs.techAi.viewMode || 'for_you') : (prefs.worldNews.viewMode || 'for_you');
+  for (const b of el.newsSectionBtns) {
+    const s = b.dataset.newsSection;
+    b.textContent = s === 'all' ? v.newsSectionAll : s === 'world' ? v.newsSectionWorld : v.newsSectionTech;
+    b.classList.toggle('is-active', s === section);
+  }
+  for (const b of el.newsModeBtns) {
+    const m = b.dataset.newsMode;
+    b.textContent = m === 'for_you' ? v.forYou : m === 'latest' ? v.latest : v.following;
+    b.classList.toggle('is-active', activeMode === m);
+  }
+  if (el.newsModeFollowing) el.newsModeFollowing.hidden = section === 'tech';
+  if (el.newsFilterAi) {
+    el.newsFilterAi.hidden = section === 'world';
+    el.newsFilterAi.classList.toggle('is-active', Boolean(prefs.techAi.aiOnly));
+  }
+  if (el.newsPrefsBtn) el.newsPrefsBtn.textContent = section === 'tech' ? v.topics : v.personalise;
+  el.viewNews?.classList.toggle('is-tech-section', section === 'tech');
+}
+
+function syncDndUi() {
+  const v = v4();
+  const manual = Boolean(prefs.dnd?.manualActive);
+  const scheduled = !manual && isInQuietHours(new Date(), prefs.dnd, tz());
+  const active = isDndActive(new Date(), prefs.dnd, tz());
+  document.body.classList.toggle('is-dnd-active', active);
+  const titleText = manual
+    ? v.dndToggleOn
+    : scheduled
+      ? `${v.dndScheduledHint} (${v.dndToggleOff})`
+      : v.dndToggleOff;
+  for (const btn of el.dndToggleBtns) {
+    btn.classList.toggle('is-dnd-on', manual);
+    btn.classList.toggle('is-dnd-scheduled', scheduled);
+    btn.setAttribute('aria-pressed', manual ? 'true' : 'false');
+    btn.setAttribute('aria-label', titleText);
+    btn.title = titleText;
+  }
+}
+
+function toggleManualDnd() {
+  prefs.dnd = { ...(prefs.dnd || {}), manualActive: !Boolean(prefs.dnd?.manualActive) };
+  persistPrefs();
+  syncDndUi();
+  if (prefs.dnd.manualActive) {
+    hideNotifBanner();
+    hideBreakingBand();
+  }
+  if (state.openSheet === 'settings' && state.settingsCat === 'notifications') renderSettingsApp();
+}
+
 function updateWorldDate() {
   const raw = fmt.date.format(new Date());
   const text = raw.charAt(0).toLocaleUpperCase(fmt.loc) + raw.slice(1);
-  if (el.worldDate) el.worldDate.textContent = text;
-  if (el.techDate) el.techDate.textContent = text;
+  if (el.newsDate) el.newsDate.textContent = text;
 }
 
 function syncTopbarAlertClass() {
@@ -754,8 +826,7 @@ function switchLanguage() {
   updateFullscreenUi();
   renderLiveActivity();
   if (state.lastWeatherPayload) renderWeather(state.lastWeatherPayload, false);
-  if (state.worldPayload) renderWorldNews(state.worldPayload, false);
-  if (state.techPayload) renderTechNews(state.techPayload, false);
+  if (state.worldPayload || state.techPayload) renderUnifiedNews(false);
   if (state.marketsPayload) renderMarkets(state.marketsPayload, false);
   if (state.nottPayload) renderNottingham(state.nottPayload, false);
   if (state.liveWorldPayload) drawLiveWorld();
@@ -773,8 +844,7 @@ function switchLanguage() {
   state.lastFetched.discover = 0;
   state.lastFetched.world = 0;
   state.lastFetched.tech = 0;
-  if (state.activeTab === 'world') void pollWorldNews(false);
-  else if (state.activeTab === 'tech') void pollTechNews(false);
+  if (state.activeTab === 'news') void pollAllNews(false);
   else if (state.activeTab === 'more' && state.activeApp === 'discover') void pollDiscover(false);
 }
 
@@ -922,6 +992,15 @@ function recordInteraction(event) {
   }
 }
 
+function isFuturisticArtActive() {
+  const eff = document.body.dataset.appearance;
+  return (eff === 'soft' || eff === 'night') && prefs.homeScreen?.visualStyle !== 'nature';
+}
+
+function getActiveArtPool() {
+  return document.body.dataset.appearance === 'night' ? FUTURISTIC_SCENES_DARK : FUTURISTIC_SCENES_LIGHT;
+}
+
 /* ── Appearance, Night Mode, Clock & Fullscreen ── */
 function applyAppearance() {
   prefs.appearance.mode = normalizeAppearance(prefs.appearance.mode);
@@ -934,6 +1013,21 @@ function applyAppearance() {
   });
   document.body.dataset.appearanceMode = prefs.appearance.mode;
   document.body.dataset.appearance = effective;
+  const futuristic = isFuturisticArtActive();
+  document.body.classList.toggle('is-futuristic-art', futuristic);
+  if (futuristic) {
+    const poolKey = effective === 'night' ? 'dark' : 'light';
+    if (state.lastArtPool !== poolKey) {
+      state.lastArtPool = poolKey;
+      void applyCardArtwork(0);
+    }
+  } else if (state.lastArtPool !== 'nature') {
+    state.lastArtPool = 'nature';
+    if (state.scenes.length > 0 && state.sceneIndex >= 0) {
+      const cur = state.scenes[state.sceneIndex];
+      if (cur?.proxyUrl) void crossfadeCardLayer(cur.proxyUrl, cur.source || '');
+    }
+  }
   for (const btn of el.appearanceBtns) {
     const active = btn.dataset.appearance === prefs.appearance.mode;
     btn.classList.toggle('is-active', active);
@@ -963,6 +1057,7 @@ function updateClock() {
   const now = new Date();
   evaluateSleepMode(now);
   evaluateAmbient();
+  syncDndUi();
   if (state.isSleeping) return;
   el.clockHm.textContent = fmt.hm.format(now);
   const rawDate = fmt.date.format(now);
@@ -971,6 +1066,12 @@ function updateClock() {
 
   // Keep Home literary quotation synchronized to the exact minute with a gentle 1.5s crossfade
   const parts = formatLocalTimeParts(now, tz());
+  if (el.dialHourHand && el.dialMinHand) {
+    const hAngle = ((parts.hour % 12) + parts.minute / 60) * 30;
+    const mAngle = parts.minute * 6;
+    el.dialHourHand.setAttribute('transform', `rotate(${hAngle.toFixed(1)} 50 50)`);
+    el.dialMinHand.setAttribute('transform', `rotate(${mAngle.toFixed(1)} 50 50)`);
+  }
   if (state.litDb && parts.timeKey !== state.homeLitMinuteKey) {
     renderHomeLiteraryQuote({ animate: state.homeLitMinuteKey !== null });
   }
@@ -1604,8 +1705,11 @@ function renderSettingsApp() {
       applyAppearance();
       applyNightMode();
       renderExtraWidgets();
-      if (section === 'worldNews') renderWorldNews(null, false);
-      if (section === 'techAi') renderTechNews(null, false);
+      if (section === 'worldNews' || section === 'techAi') renderUnifiedNews(false);
+      if (section === 'dnd') {
+        syncDndUi();
+        if (prefs.dnd?.manualActive) { hideNotifBanner(); hideBreakingBand(); }
+      }
       if (section === 'markets') void pollMarkets(true);
       if (section === 'weather') {
         renderIndoorWeatherPanel();
@@ -2025,6 +2129,8 @@ function renderWeather(payload, networkError = false) {
 }
 
 async function pollWeather(force = false) {
+  clearTimeout(state.weatherRetryTimer);
+  state.weatherRetryTimer = null;
   const loc = getActiveHomeLocation(prefs);
   const qs = new URLSearchParams();
   if (force) qs.set('refresh', '1');
@@ -2034,11 +2140,25 @@ async function pollWeather(force = false) {
     qs.set('name', loc.name);
     if (loc.timezone) qs.set('tz', loc.timezone);
   }
+  const scheduleFastRetry = () => {
+    if (!state.lastWeatherPayload?.data?.weather && (state.weatherFastRetries || 0) < 3) {
+      state.weatherFastRetries = (state.weatherFastRetries || 0) + 1;
+      state.weatherRetryTimer = setTimeout(() => {
+        if (!document.hidden && !state.isSleeping) void pollWeather(false);
+      }, 8000);
+    }
+  };
   try {
     const res = await fetch(`/api/weather${qs.toString() ? `?${qs}` : ''}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    renderWeather(await res.json(), false);
-  } catch { renderWeather(null, true); }
+    const payload = await res.json();
+    if (payload?.data?.weather) state.weatherFastRetries = 0;
+    else scheduleFastRetry();
+    renderWeather(payload, false);
+  } catch {
+    renderWeather(null, true);
+    scheduleFastRetry();
+  }
 }
 
 function hideBreakingBand() {
@@ -2050,6 +2170,7 @@ function hideBreakingBand() {
 
 function showNextBreaking() {
   if (state.breakingActive) return;
+  if (prefs.dnd?.manualActive) return;
   const item = state.breakingQueue.shift();
   if (!item) return;
   exitAmbient();
@@ -2079,7 +2200,7 @@ async function pollBreaking() {
     if (payload.offline) { state.bbcStatusText = d.bbcOffline; return; }
     const items = Array.isArray(payload.items) ? payload.items : [];
     state.activeBreakingItems = items;
-    el.tabWorldDot.hidden = items.length === 0;
+    if (el.tabNewsDot) el.tabNewsDot.hidden = items.length === 0;
     state.bbcStatusText = items.length > 0 ? d.bbcBreakingCount(items.length) : `${payload.status === 'degraded' ? d.bbcPartial : d.bbcMonitoring} (${formatApiClock(payload.checkedAt)})`;
     const queued = new Set(state.breakingQueue.map((q) => q.id));
     for (const it of items) {
@@ -2183,50 +2304,87 @@ function renderBanner(bannerEl, payload, networkError) {
   else bannerEl.hidden = true;
 }
 
-function renderWorldNews(payload, networkError = false) {
-  if (payload) state.worldPayload = payload;
-  const active = payload || state.worldPayload;
-  renderBanner(el.worldBanner, active, networkError);
-  const breaking = (active?.breaking?.length ? active.breaking : state.activeBreakingItems) || [];
-  el.tabWorldDot.hidden = breaking.length === 0;
-  el.worldBreakingList.replaceChildren();
-  if (breaking.length > 0) { el.worldBreakingWrap.hidden = false; for (const b of breaking) el.worldBreakingList.appendChild(buildCompactRow(b, { isBreaking: true })); }
-  else el.worldBreakingWrap.hidden = true;
-  const ranked = filterAndRankWorldNews(active?.items || [], prefs.worldNews);
-  renderEditorialFeed(el.worldList, ranked, { emptyText: networkError ? t().worldOffline : v4().newsEmptyFiltered });
-  el.worldUpdated.textContent = active?.fetchedAt ? formatApiClock(active.fetchedAt) : networkError ? t().offlineLabel : '—';
+function renderUnifiedNews(networkError = false) {
+  syncNewsControlsUi();
+  const section = getNewsSection();
+  const worldActive = state.worldPayload;
+  const techActive = state.techPayload;
+  const bannerPayload = section === 'tech' ? techActive : worldActive || techActive;
+  renderBanner(el.newsBanner, bannerPayload, networkError);
+
+  const breaking = (worldActive?.breaking?.length ? worldActive.breaking : state.activeBreakingItems) || [];
+  if (el.tabNewsDot) el.tabNewsDot.hidden = breaking.length === 0;
+  if (el.newsBreakingList && el.newsBreakingWrap) {
+    el.newsBreakingList.replaceChildren();
+    if (section !== 'tech' && breaking.length > 0) {
+      el.newsBreakingWrap.hidden = false;
+      for (const b of breaking) el.newsBreakingList.appendChild(buildCompactRow(b, { isBreaking: true }));
+    } else {
+      el.newsBreakingWrap.hidden = true;
+    }
+  }
+
+  const worldRanked = filterAndRankWorldNews(worldActive?.items || [], prefs.worldNews);
+  const techRanked = filterAndRankTechNews(techActive?.items || [], prefs.techAi);
+
+  let items = [];
+  let emptyText = v4().newsEmptyFiltered;
+  if (section === 'world') {
+    items = worldRanked;
+    emptyText = networkError ? t().worldOffline : v4().newsEmptyFiltered;
+  } else if (section === 'tech') {
+    items = techRanked;
+    emptyText = prefs.techAi.aiOnly ? t().techAiEmpty : v4().newsEmptyFiltered;
+  } else {
+    const merged = mergeNewsFeeds(worldRanked, techRanked);
+    items = prefs.techAi.aiOnly ? merged.filter((it) => Boolean(it.isAi)) : merged;
+    emptyText = prefs.techAi.aiOnly ? t().techAiEmpty : (networkError ? t().worldOffline : v4().newsEmptyFiltered);
+  }
+
+  renderEditorialFeed(el.newsList, items, { emptyText });
+
+  const latestTs = Math.max(
+    Date.parse(worldActive?.fetchedAt || '') || 0,
+    Date.parse(techActive?.fetchedAt || '') || 0
+  );
+  const aiCount = typeof techActive?.aiCount === 'number'
+    ? techActive.aiCount
+    : (techActive?.items || []).filter((i) => i.isAi).length;
+  if (el.newsUpdated) {
+    if (latestTs > 0) {
+      const tsStr = formatApiClock(new Date(latestTs).toISOString());
+      el.newsUpdated.textContent = section === 'world' ? tsStr : `${tsStr} • ${aiCount} AI`;
+    } else {
+      el.newsUpdated.textContent = networkError ? t().offlineLabel : '—';
+    }
+  }
 }
 
-function renderTechNews(payload, networkError = false) {
-  if (payload) state.techPayload = payload;
-  const active = payload || state.techPayload;
-  renderBanner(el.techBanner, active, networkError);
-  const ranked = filterAndRankTechNews(active?.items || [], prefs.techAi);
-  renderEditorialFeed(el.techList, ranked, { emptyText: prefs.techAi.aiOnly ? t().techAiEmpty : v4().newsEmptyFiltered });
-  const aiCount = typeof active?.aiCount === 'number' ? active.aiCount : (active?.items || []).filter((i) => i.isAi).length;
-  el.techUpdated.textContent = active?.fetchedAt ? `${formatApiClock(active.fetchedAt)} • ${aiCount} AI` : networkError ? t().offlineLabel : '—';
-}
-
-async function pollWorldNews(force = false) {
-  el.worldRefresh.disabled = true;
+async function pollAllNews(force = false) {
+  if (el.newsRefresh) el.newsRefresh.disabled = true;
   try {
-    const res = await fetch(`/api/news/world?lang=${lang()}${force ? '&refresh=1' : ''}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.lastFetched.world = Date.now();
-    renderWorldNews(await res.json(), false);
-  } catch { renderWorldNews(null, true); }
-  finally { el.worldRefresh.disabled = false; }
-}
-
-async function pollTechNews(force = false) {
-  el.techRefresh.disabled = true;
-  try {
-    const res = await fetch(`/api/news/tech?lang=${lang()}${force ? '&refresh=1' : ''}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.lastFetched.tech = Date.now();
-    renderTechNews(await res.json(), false);
-  } catch { renderTechNews(null, true); }
-  finally { el.techRefresh.disabled = false; }
+    const q = `lang=${lang()}${force ? '&refresh=1' : ''}`;
+    const [wRes, tRes] = await Promise.allSettled([
+      fetch(`/api/news/world?${q}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))),
+      fetch(`/api/news/tech?${q}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))),
+    ]);
+    let anyOk = false;
+    if (wRes.status === 'fulfilled') {
+      state.worldPayload = wRes.value;
+      state.lastFetched.world = Date.now();
+      anyOk = true;
+    }
+    if (tRes.status === 'fulfilled') {
+      state.techPayload = tRes.value;
+      state.lastFetched.tech = Date.now();
+      anyOk = true;
+    }
+    renderUnifiedNews(!anyOk);
+  } catch {
+    renderUnifiedNews(true);
+  } finally {
+    if (el.newsRefresh) el.newsRefresh.disabled = false;
+  }
 }
 
 function buildSparklineSvg(points, isUp) {
@@ -2518,7 +2676,10 @@ function renderIndoorSheet() {
 
   const statusPill = el.indoorSheetStatus;
   statusPill.className = 'state-pill';
-  if (reading.hasData && !reading.isStale && reading.adapterState === 'live') {
+  if (reading.adapterState === 'pairing_required') {
+    statusPill.classList.add('is-down');
+    statusPill.textContent = v.indoorStatusPairing;
+  } else if (reading.hasData && !reading.isStale && reading.adapterState === 'live') {
     statusPill.classList.add('is-up');
     statusPill.textContent = v.indoorStatusLive;
   } else if (reading.isStale) {
@@ -2746,17 +2907,43 @@ function preloadImage(url) {
     img.onerror = () => reject(new Error('load')); img.src = url;
   });
 }
-async function advanceScene(attempts = 0) {
+async function crossfadeCardLayer(url, sourceLabel = '') {
+  if (!el.cardSceneA || !el.cardSceneB || !url) return;
+  try { await preloadImage(url); } catch { return; }
+  const nextCard = state.activeCardLayer === 'a' ? el.cardSceneB : el.cardSceneA;
+  const prevCard = state.activeCardLayer === 'a' ? el.cardSceneA : el.cardSceneB;
+  nextCard.style.backgroundImage = `url("${url}")`;
+  nextCard.classList.remove('is-visible'); void nextCard.offsetWidth; nextCard.classList.add('is-visible'); prevCard.classList.remove('is-visible');
+  state.activeCardLayer = state.activeCardLayer === 'a' ? 'b' : 'a';
+  if (sourceLabel && el.homePhotoCredit) el.homePhotoCredit.textContent = sourceLabel;
+}
+
+async function applyCardArtwork(step = 0) {
+  if (!isFuturisticArtActive()) return;
+  const pool = getActiveArtPool();
+  if (!pool.length) return;
+  state.artIndex = ((state.artIndex + step) % pool.length + pool.length) % pool.length;
+  const item = pool[state.artIndex];
+  await crossfadeCardLayer(item.proxyUrl, item.source || 'NimbusOS Studio');
+}
+
+async function advanceScene(attempts = 0, step = 1) {
+  if (isFuturisticArtActive()) {
+    await applyCardArtwork(step);
+    return;
+  }
   if (state.scenes.length === 0) { state.currentPhotoCredit = navigator.onLine ? t().sceneUnavailable : t().sceneOffline; return; }
   if (attempts >= Math.min(state.scenes.length, 5)) return;
-  state.sceneIndex = (state.sceneIndex + 1) % state.scenes.length;
+  const n = state.scenes.length;
+  state.sceneIndex = ((state.sceneIndex + step) % n + n) % n;
   const item = state.scenes[state.sceneIndex];
-  try { await preloadImage(item.proxyUrl); } catch { advanceScene(attempts + 1); return; }
+  try { await preloadImage(item.proxyUrl); } catch { advanceScene(attempts + 1, step >= 0 ? 1 : -1); return; }
   const next = state.activeSceneLayer === 'a' ? el.sceneB : el.sceneA;
   const prev = state.activeSceneLayer === 'a' ? el.sceneA : el.sceneB;
   next.style.backgroundImage = `url("${item.proxyUrl}")`;
   next.classList.remove('is-visible'); void next.offsetWidth; next.classList.add('is-visible'); prev.classList.remove('is-visible');
   state.activeSceneLayer = state.activeSceneLayer === 'a' ? 'b' : 'a';
+  await crossfadeCardLayer(item.proxyUrl, item.source || '');
   state.currentSceneCategory = item.category || null;
   state.currentPhotoCredit = `${item.title} — ${item.source}`;
   if (el.homePhotoCredit) el.homePhotoCredit.textContent = item.source || '';
@@ -2766,7 +2953,8 @@ async function loadMedia() {
     const res = await fetch('/api/media', { cache: 'no-store' }); if (!res.ok) throw new Error();
     const payload = await res.json();
     if (payload.items?.length > 0) {
-      state.scenes = payload.items; await advanceScene();
+      state.scenes = payload.items;
+      if (!isFuturisticArtActive()) await advanceScene();
       if (!state.sceneTimer) state.sceneTimer = setInterval(() => { if (!document.hidden && !state.isSleeping) advanceScene(); }, SCENE_INTERVAL_MS);
     }
   } catch {}
@@ -3141,7 +3329,7 @@ function exitLiteraryScreensaver() {
 }
 
 /* ── Tabs & Transitions ── */
-const TAB_ORDER = { home: 0, world: 1, tech: 2, markets: 3, more: 4 };
+const TAB_ORDER = { home: 0, news: 1, markets: 2, more: 3 };
 const reducedMotionQuery = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 function positionTabIndicator(animate = false) {
   const activeKey = state.activeTab === 'literary' ? state.literaryReturnTab : state.activeTab;
@@ -3166,12 +3354,27 @@ function syncViewportHeight() {
   else renderHomeLiteraryQuote({ animate: false });
 }
 
+let lastNewsScrollY = 0;
+let newsHeaderToggleLockUntil = 0;
+function resetNewsHeaderVisibility() {
+  lastNewsScrollY = 0;
+  newsHeaderToggleLockUntil = 0;
+  el.viewNews?.classList.remove('is-header-hidden');
+  if (el.newsScroll) el.newsScroll.scrollTop = 0;
+}
+
 function setActiveTab(tab, { animate = false } = {}) {
-  if (!['home', 'world', 'tech', 'markets', 'literary', 'more'].includes(tab)) return;
+  if (tab === 'world' || tab === 'tech') {
+    prefs.news = { ...(prefs.news || {}), section: tab };
+    persistPrefs();
+    syncNewsControlsUi();
+    tab = 'news';
+  }
+  if (!['home', 'news', 'markets', 'literary', 'more'].includes(tab)) return;
   if (tab !== 'literary') state.litIsScreensaver = false;
   exitAmbient(); closeSleepPopover();
   const prev = state.activeTab; state.activeTab = tab;
-  const views = { home: el.viewHome, world: el.viewWorld, tech: el.viewTech, markets: el.viewMarkets, literary: el.viewLiterary, more: el.viewMore };
+  const views = { home: el.viewHome, news: el.viewNews, markets: el.viewMarkets, literary: el.viewLiterary, more: el.viewMore };
   for (const [k, v] of Object.entries(views)) if (v) v.hidden = k !== tab;
   document.body.classList.toggle('is-feed-tab', tab !== 'home' && tab !== 'literary');
   document.body.classList.toggle('is-literary-tab', tab === 'literary');
@@ -3187,8 +3390,15 @@ function setActiveTab(tab, { animate = false } = {}) {
     playViewTransition(views[tab], (TAB_ORDER[tab] ?? 0) > (TAB_ORDER[prev] ?? 0) ? 'anim-from-right' : 'anim-from-left');
   }
   const now = Date.now();
-  if (tab === 'world' && (!state.worldPayload || now - state.lastFetched.world > NEWS_POLL_MS)) void pollWorldNews(false);
-  if (tab === 'tech' && (!state.techPayload || now - state.lastFetched.tech > NEWS_POLL_MS)) void pollTechNews(false);
+  if (tab === 'news') {
+    resetNewsHeaderVisibility();
+    syncNewsControlsUi();
+    if (!state.worldPayload || !state.techPayload || now - Math.min(state.lastFetched.world || 0, state.lastFetched.tech || 0) > NEWS_POLL_MS) {
+      void pollAllNews(false);
+    } else {
+      renderUnifiedNews(false);
+    }
+  }
   if (tab === 'markets' && (!state.marketsPayload || now - state.lastFetched.markets > MARKETS_POLL_MS)) void pollMarkets(false);
   if (tab === 'literary') {
     void ensureLiteraryDb();
@@ -3241,6 +3451,7 @@ function bindEvents() {
   const toggleNotif = (e) => { e.stopPropagation(); if (state.openSheet === 'notif') closeAllSheets(); else openSheet('notif'); };
   const toggleSettings = (e) => { e.stopPropagation(); if (state.openSheet === 'settings') closeAllSheets(); else openSheet('settings'); };
   el.notifBellBtn?.addEventListener('click', toggleNotif);
+  for (const b of el.dndToggleBtns) b.addEventListener('click', (e) => { e.stopPropagation(); toggleManualDnd(); });
   for (const b of el.feedNotifBtns) b.addEventListener('click', toggleNotif);
   for (const b of el.feedSettingsBtns) b.addEventListener('click', toggleSettings);
   el.notifCloseBtn?.addEventListener('click', (e) => { e.stopPropagation(); closeAllSheets(); });
@@ -3319,15 +3530,58 @@ function bindEvents() {
   }
   for (const btn of el.appearanceBtns) btn.addEventListener('click', (e) => { e.stopPropagation(); prefs.appearance.mode = btn.dataset.appearance; persistPrefs(); applyAppearance(); });
 
-  // World / Tech / Markets personalisation buttons
-  el.worldRefresh?.addEventListener('click', () => void pollWorldNews(true));
-  el.worldPrefsBtn?.addEventListener('click', () => openSheet('settings', { category: 'worldNews' }));
-  for (const b of el.worldModeBtns) b.addEventListener('click', () => { prefs.worldNews.viewMode = b.dataset.worldMode; persistPrefs(); applyLanguageToDom(); renderWorldNews(null, false); });
-
-  el.techRefresh?.addEventListener('click', () => void pollTechNews(true));
-  el.techTopicsBtn?.addEventListener('click', () => openSheet('settings', { category: 'techAi' }));
-  el.techFilterAi?.addEventListener('click', () => { prefs.techAi.aiOnly = !prefs.techAi.aiOnly; persistPrefs(); applyLanguageToDom(); renderTechNews(null, false); });
-  for (const b of el.techModeBtns) b.addEventListener('click', () => { prefs.techAi.viewMode = b.dataset.techMode; persistPrefs(); applyLanguageToDom(); renderTechNews(null, false); });
+  // Unified News & Markets personalisation buttons
+  el.newsRefresh?.addEventListener('click', () => void pollAllNews(true));
+  el.newsPrefsBtn?.addEventListener('click', () => openSheet('settings', { category: getNewsSection() === 'tech' ? 'techAi' : 'worldNews' }));
+  el.newsFilterAi?.addEventListener('click', () => { prefs.techAi.aiOnly = !prefs.techAi.aiOnly; persistPrefs(); renderUnifiedNews(false); });
+  for (const b of el.newsSectionBtns) {
+    b.addEventListener('click', () => {
+      prefs.news = { ...(prefs.news || {}), section: b.dataset.newsSection };
+      persistPrefs();
+      resetNewsHeaderVisibility();
+      renderUnifiedNews(false);
+    });
+  }
+  el.newsScroll?.addEventListener('scroll', () => {
+    const sc = el.newsScroll;
+    if (!sc || !el.viewNews) return;
+    const y = sc.scrollTop;
+    const delta = y - lastNewsScrollY;
+    lastNewsScrollY = y;
+    const nowMs = Date.now();
+    if (y <= 16) {
+      if (el.viewNews.classList.contains('is-header-hidden')) {
+        el.viewNews.classList.remove('is-header-hidden');
+        newsHeaderToggleLockUntil = nowMs + 320;
+      }
+      return;
+    }
+    if (nowMs < newsHeaderToggleLockUntil) return;
+    if (delta > 14 && y > 56 && sc.scrollHeight - sc.clientHeight > 140) {
+      if (!el.viewNews.classList.contains('is-header-hidden')) {
+        el.viewNews.classList.add('is-header-hidden');
+        newsHeaderToggleLockUntil = nowMs + 320;
+      }
+    } else if (delta < -14) {
+      if (el.viewNews.classList.contains('is-header-hidden')) {
+        el.viewNews.classList.remove('is-header-hidden');
+        newsHeaderToggleLockUntil = nowMs + 320;
+      }
+    }
+  }, { passive: true });
+  for (const b of el.newsModeBtns) {
+    b.addEventListener('click', () => {
+      const m = b.dataset.newsMode;
+      if (getNewsSection() === 'tech') {
+        prefs.techAi.viewMode = m === 'following' ? 'for_you' : m;
+      } else {
+        prefs.worldNews.viewMode = m;
+        if (m !== 'following') prefs.techAi.viewMode = m;
+      }
+      persistPrefs();
+      renderUnifiedNews(false);
+    });
+  }
 
   el.marketsRefresh?.addEventListener('click', () => void pollMarkets(true));
   el.marketsWatchlistBtn?.addEventListener('click', () => openSheet('settings', { category: 'markets' }));
@@ -3348,6 +3602,21 @@ function bindEvents() {
   el.homeLitQuote?.addEventListener('click', (e) => {
     e.stopPropagation();
     openStandaloneLiterary('home');
+  });
+  el.homeScenePrev?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    void advanceScene(0, -1);
+  });
+  el.homeSceneNext?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    void advanceScene(0, 1);
+  });
+  el.homePhotoStage?.addEventListener('click', (e) => {
+    const bodyApp = document.body.dataset.appearance;
+    if (bodyApp === 'soft' || bodyApp === 'night') {
+      e.stopPropagation();
+      openStandaloneLiterary('home');
+    }
   });
   el.litBackBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -3450,8 +3719,7 @@ function init() {
   setInterval(() => { if (!document.hidden && !state.isSleeping) void pollWeather(); }, WEATHER_POLL_MS);
   setInterval(() => { if (!document.hidden && !state.isSleeping) void pollHomeDevices(); }, HOME_POLL_MS);
   setInterval(() => { if (!document.hidden && !state.isSleeping) void pollBreaking(); }, BREAKING_POLL_MS);
-  setInterval(() => { if (!document.hidden && !state.isSleeping && state.activeTab === 'world') void pollWorldNews(false); }, NEWS_POLL_MS);
-  setInterval(() => { if (!document.hidden && !state.isSleeping && state.activeTab === 'tech') void pollTechNews(false); }, NEWS_POLL_MS);
+  setInterval(() => { if (!document.hidden && !state.isSleeping && state.activeTab === 'news') void pollAllNews(false); }, NEWS_POLL_MS);
   setInterval(() => { if (!document.hidden && !state.isSleeping && state.activeTab === 'markets') void pollMarkets(false); }, MARKETS_POLL_MS);
   setInterval(() => { if (!document.hidden && !state.isSleeping && state.activeTab === 'more' && state.activeApp === 'liveworld') void pollLiveWorld(false); }, LIVE_WORLD_POLL_MS);
 }

@@ -135,3 +135,47 @@ export function filterAndRankTechNews(items, prefs = {}) {
 
   return scored.sort((a, b) => b.score - a.score).map((s) => s.it);
 }
+
+function newsDedupeKey(item) {
+  const rawUrl = typeof item?.url === 'string' ? item.url.trim() : (typeof item?.link === 'string' ? item.link.trim() : '');
+  if (rawUrl) {
+    try {
+      const u = new URL(rawUrl);
+      u.hash = '';
+      for (const p of [...u.searchParams.keys()]) {
+        if (/^(utm_|fbclid|gclid|ocid|smid|cmpid)/i.test(p)) u.searchParams.delete(p);
+      }
+      return `u:${u.hostname.replace(/^www\./, '').toLowerCase()}${u.pathname.replace(/\/+$/, '')}${u.search}`;
+    } catch {
+      return `u:${rawUrl.toLowerCase()}`;
+    }
+  }
+  const title = String(item?.title || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/gi, ' ').trim();
+  return title ? `t:${title}` : '';
+}
+
+export function mergeNewsFeeds(worldItems = [], techItems = []) {
+  const byKey = new Map();
+  const out = [];
+
+  const push = (item, section) => {
+    if (!item || typeof item !== 'object') return;
+    const key = newsDedupeKey(item);
+    if (key && byKey.has(key)) {
+      const existing = byKey.get(key);
+      if (item.isAi) existing.isAi = true;
+      if (!existing.imageUrl && item.imageUrl) existing.imageUrl = item.imageUrl;
+      if (!existing.description && item.description) existing.description = item.description;
+      return;
+    }
+    const tagged = { ...item, feedSection: item.feedSection || section };
+    if (key) byKey.set(key, tagged);
+    out.push(tagged);
+  };
+
+  for (const w of (Array.isArray(worldItems) ? worldItems : [])) push(w, 'world');
+  for (const tc of (Array.isArray(techItems) ? techItems : [])) push(tc, 'tech');
+
+  out.sort((a, b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0));
+  return out;
+}

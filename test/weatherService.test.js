@@ -165,3 +165,35 @@ test('extractHourlyForecast slices upcoming real hours and stays safe on partial
   assert.deepEqual(extractHourlyForecast(null, '2026-12-29T16:30'), []);
   assert.deepEqual(extractHourlyForecast({ time: [] }, '2026-12-29T16:30'), []);
 });
+
+test('createWeatherService shares in-flight cold-start fetch across concurrent callers without returning null data', async () => {
+  let fetchCount = 0;
+  let clock = Date.parse('2027-01-02T11:11:48Z');
+
+  const service = createWeatherService({
+    refreshMs: 5 * 60 * 1000,
+    nowFn: () => clock,
+    fetchImpl: async (url) => {
+      fetchCount += 1;
+      await new Promise((r) => setTimeout(r, 40));
+      return {
+        ok: true,
+        json: async () => (url.includes('air-quality') ? SAMPLE_AQI : SAMPLE_FORECAST),
+      };
+    },
+  });
+
+  const results = await Promise.all([
+    service.getWeather(),
+    service.getWeather(),
+    service.getWeather(),
+  ]);
+
+  assert.equal(fetchCount, 2);
+  for (const r of results) {
+    assert.equal(r.status, 'ok');
+    assert.equal(r.offline, false);
+    assert.equal(r.data?.weather?.temperatureC, 10.3);
+    assert.equal(r.data?.airQuality?.europeanAqi, 22);
+  }
+});

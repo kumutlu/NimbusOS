@@ -1,5 +1,5 @@
 export const APPEARANCE_STORAGE_KEY = 'nottingham_appearance_v1';
-export const APPEARANCES = Object.freeze(['smart', 'glass', 'paper', 'night']);
+export const APPEARANCES = Object.freeze(['smart', 'soft', 'glass', 'paper', 'night']);
 export const DEFAULT_APPEARANCE = 'smart';
 
 export function normalizeAppearance(raw) {
@@ -10,6 +10,7 @@ export function normalizeAppearance(raw) {
 
 export function isEditorialNewsContext(activeTab, activeApp = 'launcher') {
   return (
+    activeTab === 'news' ||
     activeTab === 'world' ||
     activeTab === 'tech' ||
     (activeTab === 'more' && activeApp === 'nottingham')
@@ -23,12 +24,12 @@ export function resolveEffectiveAppearance({
   isNight = false,
 } = {}) {
   const mode = normalizeAppearance(appearance);
-  if (mode === 'glass' || mode === 'paper' || mode === 'night') {
+  if (mode === 'soft' || mode === 'glass' || mode === 'paper' || mode === 'night') {
     return mode;
   }
   if (isNight) return 'night';
   if (isEditorialNewsContext(activeTab, activeApp)) return 'paper';
-  return 'glass';
+  return 'soft';
 }
 
 export function loadAppearance(storage = globalThis.localStorage) {
@@ -49,8 +50,9 @@ export function saveAppearance(value, storage = globalThis.localStorage) {
 }
 
 export function themeColorForAppearance(appearance, isNightMode = false) {
-  const mode = appearance === 'smart' ? (isNightMode ? 'night' : 'glass') : normalizeAppearance(appearance);
+  const mode = appearance === 'smart' ? (isNightMode ? 'night' : 'soft') : normalizeAppearance(appearance);
+  if (mode === 'soft') return '#e5e8ec';
   if (mode === 'paper') return isNightMode ? '#e5e0d4' : '#eff2f7';
-  if (mode === 'night') return '#070910';
+  if (mode === 'night') return '#171b22';
   return isNightMode ? '#05080f' : '#081422';
 }

@@ -248,7 +248,7 @@ export function renderSettingsDetail(container, ctx) {
 
   if (cat === 'appearance') {
     const seg = el('div', 'appearance-segmented is-full');
-    for (const [mode, lbl] of [['smart', d.appearanceSmart], ['glass', d.appearanceGlass], ['paper', d.appearancePaper], ['night', d.appearanceNight]]) {
+    for (const [mode, lbl] of [['smart', d.appearanceSmart], ['soft', d.appearanceSoft], ['glass', d.appearanceGlass], ['paper', d.appearancePaper], ['night', d.appearanceNight]]) {
       const b = el('button', `appearance-btn${prefs.appearance.mode === mode ? ' is-active' : ''}`, lbl);
       b.type = 'button';
       b.addEventListener('click', (e) => { e.stopPropagation(); onToggleAppearance(mode); });
@@ -261,6 +261,15 @@ export function renderSettingsDetail(container, ctx) {
     nBtn.type = 'button';
     nBtn.addEventListener('click', (e) => { e.stopPropagation(); onCycleNight(); });
     box.appendChild(makeRow(d.settingNightLabel, nBtn));
+    const curStyle = prefs.homeScreen?.visualStyle === 'nature' ? 'nature' : 'futuristic';
+    const artSeg = el('div', 'appearance-segmented');
+    for (const [val, lbl] of [['futuristic', d.visualStyleFuturistic], ['nature', d.visualStyleNature]]) {
+      const ab = el('button', `appearance-btn${curStyle === val ? ' is-active' : ''}`, lbl);
+      ab.type = 'button';
+      ab.addEventListener('click', (e) => { e.stopPropagation(); onPrefChange('homeScreen', { visualStyle: val }); });
+      artSeg.appendChild(ab);
+    }
+    box.appendChild(makeRow(d.visualStyleLabel, artSeg));
     container.appendChild(box);
     return;
   }
@@ -471,6 +480,7 @@ export function renderSettingsDetail(container, ctx) {
 
     container.appendChild(el('div', 'settings-group-label', v4.dndTitle));
     const dBox = list();
+    dBox.appendChild(makeRow(v4.dndManualToggle, makeSwitch(Boolean(prefs.dnd.manualActive), (v) => onPrefChange('dnd', { manualActive: v })), v4.dndBannerMuted));
     dBox.appendChild(makeRow(v4.dndEnable, makeSwitch(prefs.dnd.enabled !== false, (v) => onPrefChange('dnd', { enabled: v }))));
     const wdStart = el('input', 'settings-input'); wdStart.type = 'time'; wdStart.value = prefs.dnd.weekdayStart || '22:00';
     wdStart.addEventListener('change', () => onPrefChange('dnd', { weekdayStart: wdStart.value }));

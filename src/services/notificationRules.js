@@ -642,7 +642,7 @@ export function evaluateBreakingTransition(prevState = {}, items = [], rules = {
       titleTr: `Son Dakika: ${item.sourceLabel || 'BBC News'}`,
       bodyEn: item.title,
       bodyTr: item.title,
-      action: item.link ? { type: 'open_url', url: item.link } : { type: 'open_tab', tab: 'world' },
+      action: item.link ? { type: 'open_url', url: item.link } : { type: 'open_tab', tab: 'news' },
       meta: { itemId: item.id, publishedAt: item.publishedAt || new Date(nowMs).toISOString() },
     });
   }

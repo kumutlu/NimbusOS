@@ -46,8 +46,13 @@ export function isInQuietHours(date, dnd = {}, timezone = 'Europe/London') {
   return minutes >= startMin && minutes < endMin;
 }
 
+export function isDndActive(date, dnd = {}, timezone = 'Europe/London') {
+  return Boolean(dnd?.manualActive) || isInQuietHours(date, dnd, timezone);
+}
+
 export function shouldShowBanner(notification, dnd = {}, now = new Date(), timezone = 'Europe/London', bannersEnabled = true) {
   if (!bannersEnabled) return false;
+  if (dnd?.manualActive === true) return false;
   if (!isInQuietHours(now, dnd, timezone)) return true;
   if (dnd.suppressBanners === false) return true;
   if (dnd.allowCritical !== false && notification?.severity === 'critical') return true;
@@ -58,6 +63,7 @@ export function shouldShowBanner(notification, dnd = {}, now = new Date(), timez
 
 export function shouldPlaySound(notification, dnd = {}, now = new Date(), timezone = 'Europe/London', soundsEnabled = false) {
   if (!soundsEnabled) return false;
+  if (dnd?.manualActive === true) return false;
   if (!isInQuietHours(now, dnd, timezone)) return true;
   if (dnd.suppressSounds !== false) return false;
   if (dnd.allowCritical !== false && notification?.severity === 'critical') return true;

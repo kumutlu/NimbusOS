@@ -50,6 +50,7 @@ export const INITIAL_MARKET_WATCHLIST = Object.freeze([
 
 export const DEFAULT_DND = Object.freeze({
   enabled: true,
+  manualActive: false,
   weekdayStart: '22:00',
   weekdayEnd: '07:00',
   weekendStart: '23:00',
@@ -87,6 +88,7 @@ export function createDefaultV4Prefs() {
     homeScreen: {
       showFacts: true,
       showTasksShortcut: true,
+      visualStyle: 'futuristic', // futuristic | nature
       sceneIntervalSec: 180,
       briefingMorningEnabled: true,
       briefingMorningTime: '07:00',
@@ -103,6 +105,9 @@ export function createDefaultV4Prefs() {
       showIndoorHumidity: true,
       indoorSensorId: 'bambulab-humidity',
       indoorDisplayLabel: '',
+    },
+    news: {
+      section: 'all', // all | world | tech
     },
     worldNews: {
       viewMode: 'for_you', // for_you | latest | following

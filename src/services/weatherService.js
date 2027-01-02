@@ -340,15 +340,17 @@ export function createWeatherService(options = {}) {
   }
 
   async function refreshEntry(entry, coords) {
-    const attemptIso = new Date(nowFn()).toISOString();
-    entry.lastAttemptMs = nowFn();
-    entry.lastAttemptAt = attemptIso;
     const { fUrl, aUrl } = buildUrls(coords);
 
     const [weatherRes, aqiRes] = await Promise.allSettled([
       fetchJson(fUrl, fetchImpl, timeoutMs),
       fetchJson(aUrl, fetchImpl, timeoutMs),
     ]);
+
+    const completedMs = nowFn();
+    const completedIso = new Date(completedMs).toISOString();
+    entry.lastAttemptMs = completedMs;
+    entry.lastAttemptAt = completedIso;
 
     const errors = [];
     let weatherOk = false;
@@ -376,7 +378,7 @@ export function createWeatherService(options = {}) {
       errors.push(`Hava kalitesi alınamadı: ${aqiRes.reason?.message || 'bağlantı hatası'}`);
     }
 
-    if (weatherOk || aqiOk) entry.lastSuccessFetchedAt = attemptIso;
+    if (weatherOk || aqiOk) entry.lastSuccessFetchedAt = completedIso;
     entry.lastError = errors;
 
     if (weatherOk && aqiOk) return buildResponse(entry, coords, 'ok', false, []);
@@ -389,10 +391,15 @@ export function createWeatherService(options = {}) {
     const force = Boolean(opts.force);
     const coords = normalizeCoords(opts);
     const entry = getEntry(coords);
+    if (!force && entry.inFlight) {
+      return entry.inFlight;
+    }
+    const hasAnyData = entry.lastWeather !== null || entry.lastAqi !== null;
+    const effectiveTtl = hasAnyData ? refreshMs : Math.min(refreshMs, 15_000);
     const age = nowFn() - entry.lastAttemptMs;
-    if (!force && entry.lastAttemptMs > 0 && age < refreshMs) {
+    if (!force && !entry.inFlight && entry.lastAttemptMs > 0 && age < effectiveTtl) {
       if (entry.lastError && entry.lastError.length > 0) {
-        if (entry.lastWeather === null && entry.lastAqi === null) {
+        if (!hasAnyData) {
           return buildResponse(entry, coords, 'offline', true, entry.lastError);
         }
         const status = entry.lastError.length >= 2 ? 'stale' : 'partial';

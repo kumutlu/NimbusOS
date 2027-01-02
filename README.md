@@ -6,6 +6,10 @@ NimbusOS is a self-hosted, bilingual web dashboard named after our cat, Nimbus. 
 
 [Quick start](#quick-start) · [Türkçe](#türkçe) · [Optional devices](#optional-devices)
 
+![NimbusOS home dashboard in Soft and Night themes](docs/themes.jpg)
+
+Our home setup in Soft and Night. The four tabs are Home, News, Markets and More. News brings world and technology stories together. Tap More for the literary clock. Indoor readings and printer progress appear when you connect compatible devices. The screenshot shows an example installation with a custom quote collection.
+
 ## Quick start
 
 Use Node.js 22 and Git. Run these commands on your computer or home server.

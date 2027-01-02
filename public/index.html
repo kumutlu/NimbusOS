@@ -9,7 +9,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="theme-color" content="#081422" />
+    <meta name="theme-color" content="#e5e8ec" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="stylesheet" href="/styles.css" />
     <link rel="icon" href="/nimbus.svg" type="image/svg+xml" />
@@ -17,7 +17,7 @@
     <meta name="apple-mobile-web-app-title" content="NimbusOS" />
     <title>NimbusOS</title>
   </head>
-  <body data-appearance="glass" data-appearance-mode="smart">
+  <body data-appearance="soft" data-appearance-mode="smart">
     <div id="stage" class="stage" role="application" aria-label="NimbusOS ambient display">
       <!-- Cinematic full-bleed backdrop -->
       <div class="backdrop" aria-hidden="true">
@@ -139,6 +139,24 @@
               </div>
             </div>
 
+            <!-- Do Not Disturb (Manual Focus Toggle) -->
+            <button
+              id="dnd-toggle-btn"
+              class="icon-circle-btn dnd-toggle-btn js-dnd-toggle"
+              type="button"
+              data-toggle-dnd
+              aria-pressed="false"
+              aria-label="Do Not Disturb"
+              title="Do Not Disturb"
+            >
+              <svg class="ui-svg ui-svg-sm dnd-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+              </svg>
+              <svg class="ui-svg ui-svg-sm dnd-icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+              </svg>
+            </button>
+
             <!-- Intelligent Notification Bell -->
             <button
               id="notif-bell-btn"
@@ -200,16 +218,52 @@
 
           <div class="home-hero-row">
             <div class="clock-block">
-              <div class="clock-row">
-                <span id="clock-hm" class="clock-hm">00:00</span>
+              <div id="home-analog-dial" class="neu-clock-dial" aria-hidden="true">
+                <svg viewBox="0 0 100 100" class="neu-clock-svg">
+                  <g class="neu-clock-ticks">
+                    <line x1="50" y1="8.5" x2="50" y2="16" stroke-width="1.8" />
+                    <line x1="50" y1="84" x2="50" y2="91.5" stroke-width="1.8" />
+                    <line x1="8.5" y1="50" x2="16" y2="50" stroke-width="1.8" />
+                    <line x1="84" y1="50" x2="91.5" y2="50" stroke-width="1.8" />
+                    <line x1="70.8" y1="14.1" x2="68.5" y2="18.0" stroke-width="1.1" />
+                    <line x1="85.9" y1="29.3" x2="82.0" y2="31.5" stroke-width="1.1" />
+                    <line x1="85.9" y1="70.8" x2="82.0" y2="68.5" stroke-width="1.1" />
+                    <line x1="70.8" y1="85.9" x2="68.5" y2="82.0" stroke-width="1.1" />
+                    <line x1="29.3" y1="85.9" x2="31.5" y2="82.0" stroke-width="1.1" />
+                    <line x1="14.1" y1="70.8" x2="18.0" y2="68.5" stroke-width="1.1" />
+                    <line x1="14.1" y1="29.3" x2="18.0" y2="31.5" stroke-width="1.1" />
+                    <line x1="29.3" y1="14.1" x2="31.5" y2="18.0" stroke-width="1.1" />
+                  </g>
+                  <line id="dial-hour-hand" class="neu-hand neu-hand-hour" x1="50" y1="53" x2="50" y2="26" />
+                  <line id="dial-min-hand" class="neu-hand neu-hand-min" x1="50" y1="54" x2="50" y2="17" />
+                  <circle class="neu-clock-cap" cx="50" cy="50" r="2.6" />
+                </svg>
               </div>
-              <div id="clock-date" class="clock-date">—</div>
+              <div class="clock-copy">
+                <div class="clock-row">
+                  <span id="clock-hm" class="clock-hm">00:00</span>
+                </div>
+                <div id="clock-date" class="clock-date">—</div>
+              </div>
             </div>
 
-            <button id="home-lit-quote" class="home-lit-quote" type="button" aria-live="polite" aria-label="Open Literary Clock">
-              <span id="home-lit-text" class="home-lit-text"></span>
-              <span id="home-lit-attr" class="home-lit-attr" hidden></span>
-            </button>
+            <div id="home-photo-stage" class="home-photo-stage">
+              <div id="home-card-scene-a" class="card-scene-layer is-visible" aria-hidden="true"></div>
+              <div id="home-card-scene-b" class="card-scene-layer" aria-hidden="true"></div>
+              <div class="card-scene-scrim" aria-hidden="true"></div>
+              <button id="home-lit-quote" class="home-lit-quote" type="button" aria-live="polite" aria-label="Open Literary Clock">
+                <span id="home-lit-text" class="home-lit-text"></span>
+                <span id="home-lit-attr" class="home-lit-attr" hidden></span>
+              </button>
+              <div id="home-scene-nav" class="neu-scene-nav" role="group" aria-label="Artwork controls">
+                <button id="home-scene-prev" class="neu-scene-nav-btn" type="button" aria-label="Previous artwork">
+                  <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 7.5 9 12l5.5 4.5Z"/></svg>
+                </button>
+                <button id="home-scene-next" class="neu-scene-nav-btn" type="button" aria-label="Next artwork">
+                  <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 7.5 15 12l-5.5 4.5Z"/></svg>
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Core Bottom Environmental Widgets -->
@@ -315,15 +369,16 @@
         <div id="home-photo-credit" class="photo-credit" aria-hidden="true"></div>
       </main>
 
-      <!-- Tab 2: World News -->
-      <section id="view-world" class="tab-view tab-view-feed" role="tabpanel" aria-labelledby="tab-btn-world" hidden>
+      <!-- Tab 2: Unified News (World + Tech & AI) -->
+      <section id="view-news" class="tab-view tab-view-feed" role="tabpanel" aria-labelledby="tab-btn-news" hidden>
         <div class="feed-shell">
           <div class="feed-header">
             <div class="feed-header-row1">
               <div class="feed-title-slot">
-                <h2 class="feed-title editorial-serif" data-i18n="worldTitle">World News</h2>
+                <h2 id="news-view-title" class="feed-title editorial-serif" data-i18n="newsTitle">News</h2>
               </div>
               <div class="feed-utility-slot">
+                <button class="icon-circle-btn dnd-toggle-btn js-dnd-toggle" type="button" data-toggle-dnd aria-pressed="false" aria-label="Do Not Disturb" title="Do Not Disturb"><svg class="ui-svg ui-svg-sm dnd-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ui-svg ui-svg-sm dnd-icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
                 <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications">
                   <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                   <span class="notif-badge js-notif-badge" hidden>0</span>
@@ -334,74 +389,37 @@
               </div>
             </div>
             <div class="feed-header-row2">
-              <span id="world-date" class="feed-date"></span>
+              <span id="news-date" class="feed-date"></span>
               <span class="feed-meta-sep" aria-hidden="true">·</span>
-              <span id="world-updated" class="feed-meta" data-i18n="loading">Loading…</span>
+              <span id="news-updated" class="feed-meta" data-i18n="loading">Loading…</span>
             </div>
             <div class="feed-header-row3">
-              <div class="feed-chips-scroll" role="tablist" aria-label="World feed mode">
-                <button class="feed-filter-btn is-active" type="button" data-world-mode="for_you">For You</button>
-                <button class="feed-filter-btn" type="button" data-world-mode="latest">Latest</button>
-                <button class="feed-filter-btn" type="button" data-world-mode="following">Following</button>
-                <button id="world-prefs-btn" class="feed-btn" type="button">Personalise</button>
-                <button id="world-refresh" class="feed-btn is-icon" type="button" aria-label="Refresh world news">
+              <div class="feed-chips-scroll" role="tablist" aria-label="News sections and filters">
+                <button class="feed-filter-btn is-active" type="button" data-news-section="all">All</button>
+                <button class="feed-filter-btn" type="button" data-news-section="world">World</button>
+                <button class="feed-filter-btn" type="button" data-news-section="tech">Tech &amp; AI</button>
+                <span class="chip-sep" aria-hidden="true"></span>
+                <button class="feed-filter-btn is-active" type="button" data-news-mode="for_you">For You</button>
+                <button class="feed-filter-btn" type="button" data-news-mode="latest">Latest</button>
+                <button id="news-mode-following" class="feed-filter-btn" type="button" data-news-mode="following">Following</button>
+                <button id="news-filter-ai" class="feed-filter-btn" type="button" data-i18n="aiOnly">AI Only</button>
+                <button id="news-prefs-btn" class="feed-btn" type="button">Personalise</button>
+                <button id="news-refresh" class="feed-btn is-icon" type="button" aria-label="Refresh news">
                   <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
                 </button>
               </div>
             </div>
           </div>
-          <div id="world-banner" class="feed-banner" hidden></div>
+          <div id="news-banner" class="feed-banner" hidden></div>
           <div class="feed-scroll">
-            <div id="world-breaking-wrap" class="world-breaking-wrap" hidden>
+            <div id="news-breaking-wrap" class="world-breaking-wrap" hidden>
               <div class="world-breaking-label">
                 <span class="breaking-pulse" aria-hidden="true"></span>
                 <span data-i18n="latestBreaking">Latest Breaking</span>
               </div>
-              <div id="world-breaking-list" class="editorial-breaking-list"></div>
+              <div id="news-breaking-list" class="editorial-breaking-list"></div>
             </div>
-            <div id="world-list" class="editorial-layout"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Tab 3: Technology & AI -->
-      <section id="view-tech" class="tab-view tab-view-feed view-tech-theme" role="tabpanel" aria-labelledby="tab-btn-tech" hidden>
-        <div class="feed-shell">
-          <div class="feed-header">
-            <div class="feed-header-row1">
-              <div class="feed-title-slot">
-                <h2 class="feed-title tech-title" data-i18n="techTitle">Tech &amp; AI</h2>
-              </div>
-              <div class="feed-utility-slot">
-                <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications">
-                  <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                  <span class="notif-badge js-notif-badge" hidden>0</span>
-                </button>
-                <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings">
-                  <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-                </button>
-              </div>
-            </div>
-            <div class="feed-header-row2">
-              <span id="tech-date" class="feed-date"></span>
-              <span class="feed-meta-sep" aria-hidden="true">·</span>
-              <span id="tech-updated" class="feed-meta" data-i18n="loading">Loading…</span>
-            </div>
-            <div class="feed-header-row3">
-              <div class="feed-chips-scroll" role="group" aria-label="Tech mode">
-                <button class="feed-filter-btn is-active" type="button" data-tech-mode="for_you">For You</button>
-                <button class="feed-filter-btn" type="button" data-tech-mode="latest">Latest</button>
-                <button id="tech-filter-ai" class="feed-filter-btn" type="button" data-i18n="aiOnly">AI Only</button>
-                <button id="tech-topics-btn" class="feed-btn" type="button">Topics</button>
-                <button id="tech-refresh" class="feed-btn is-icon" type="button" aria-label="Refresh tech news">
-                  <svg class="ui-svg ui-svg-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-          <div id="tech-banner" class="feed-banner" hidden></div>
-          <div class="feed-scroll">
-            <div id="tech-list" class="editorial-layout"></div>
+            <div id="news-list" class="editorial-layout"></div>
           </div>
         </div>
       </section>
@@ -415,6 +433,7 @@
                 <h2 class="feed-title" data-i18n="marketsTitle">Markets</h2>
               </div>
               <div class="feed-utility-slot">
+                <button class="icon-circle-btn dnd-toggle-btn js-dnd-toggle" type="button" data-toggle-dnd aria-pressed="false" aria-label="Do Not Disturb" title="Do Not Disturb"><svg class="ui-svg ui-svg-sm dnd-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ui-svg ui-svg-sm dnd-icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
                 <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications">
                   <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                   <span class="notif-badge js-notif-badge" hidden>0</span>
@@ -459,7 +478,8 @@
                   <h2 class="feed-title" data-i18n="appsTitle">Apps</h2>
                 </div>
                 <div class="feed-utility-slot">
-                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications">
+                  <button class="icon-circle-btn dnd-toggle-btn js-dnd-toggle" type="button" data-toggle-dnd aria-pressed="false" aria-label="Do Not Disturb" title="Do Not Disturb"><svg class="ui-svg ui-svg-sm dnd-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ui-svg ui-svg-sm dnd-icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+                <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications">
                     <svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                     <span class="notif-badge js-notif-badge" hidden>0</span>
                   </button>
@@ -482,10 +502,11 @@
               <div class="appearance-card">
                 <div class="appearance-head">
                   <span class="appearance-title" data-i18n="appearanceTitle">Appearance</span>
-                  <span class="feed-meta" data-i18n="appearanceSmartHint">Day: Glass Home, Editorial News • Night: Auto Night</span>
+                  <span class="feed-meta" data-i18n="appearanceSmartHint">Day: Soft Neumorphic • Night: Dark Neumorphic</span>
                 </div>
                 <div class="appearance-segmented" role="radiogroup" aria-label="Theme appearance">
                   <button class="appearance-btn is-active" type="button" role="radio" aria-checked="true" data-appearance="smart" data-i18n="appearanceSmart">Smart</button>
+                  <button class="appearance-btn" type="button" role="radio" aria-checked="false" data-appearance="soft" data-i18n="appearanceSoft">Soft</button>
                   <button class="appearance-btn" type="button" role="radio" aria-checked="false" data-appearance="glass" data-i18n="appearanceGlass">Glass</button>
                   <button class="appearance-btn" type="button" role="radio" aria-checked="false" data-appearance="paper" data-i18n="appearancePaper">Editorial</button>
                   <button class="appearance-btn" type="button" role="radio" aria-checked="false" data-appearance="night" data-i18n="appearanceNight">Night</button>
@@ -561,7 +582,8 @@
                   <h2 class="feed-title editorial-serif">Nottingham</h2>
                 </div>
                 <div class="feed-utility-slot">
-                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn dnd-toggle-btn js-dnd-toggle" type="button" data-toggle-dnd aria-pressed="false" aria-label="Do Not Disturb" title="Do Not Disturb"><svg class="ui-svg ui-svg-sm dnd-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ui-svg ui-svg-sm dnd-icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+                <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
                   <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
                 </div>
               </div>
@@ -590,7 +612,8 @@
                   <h2 class="feed-title" data-i18n="liveWorldTitle">Live World</h2>
                 </div>
                 <div class="feed-utility-slot">
-                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn dnd-toggle-btn js-dnd-toggle" type="button" data-toggle-dnd aria-pressed="false" aria-label="Do Not Disturb" title="Do Not Disturb"><svg class="ui-svg ui-svg-sm dnd-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ui-svg ui-svg-sm dnd-icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+                <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
                   <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
                 </div>
               </div>
@@ -626,7 +649,8 @@
                   <h2 class="feed-title" data-i18n="tileHomeTitle">My Home</h2>
                 </div>
                 <div class="feed-utility-slot">
-                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn dnd-toggle-btn js-dnd-toggle" type="button" data-toggle-dnd aria-pressed="false" aria-label="Do Not Disturb" title="Do Not Disturb"><svg class="ui-svg ui-svg-sm dnd-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ui-svg ui-svg-sm dnd-icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+                <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
                   <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
                 </div>
               </div>
@@ -646,7 +670,8 @@
                   <h2 class="feed-title" data-i18n="tileFamilyTitle">Family</h2>
                 </div>
                 <div class="feed-utility-slot">
-                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn dnd-toggle-btn js-dnd-toggle" type="button" data-toggle-dnd aria-pressed="false" aria-label="Do Not Disturb" title="Do Not Disturb"><svg class="ui-svg ui-svg-sm dnd-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ui-svg ui-svg-sm dnd-icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+                <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
                   <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
                 </div>
               </div>
@@ -677,7 +702,8 @@
                   <h2 class="feed-title" data-i18n="tileDiscoverTitle">Discover</h2>
                 </div>
                 <div class="feed-utility-slot">
-                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn dnd-toggle-btn js-dnd-toggle" type="button" data-toggle-dnd aria-pressed="false" aria-label="Do Not Disturb" title="Do Not Disturb"><svg class="ui-svg ui-svg-sm dnd-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ui-svg ui-svg-sm dnd-icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+                <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
                   <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
                 </div>
               </div>
@@ -708,7 +734,8 @@
                   <h2 class="feed-title" data-i18n="tileSystemTitle">System</h2>
                 </div>
                 <div class="feed-utility-slot">
-                  <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
+                  <button class="icon-circle-btn dnd-toggle-btn js-dnd-toggle" type="button" data-toggle-dnd aria-pressed="false" aria-label="Do Not Disturb" title="Do Not Disturb"><svg class="ui-svg ui-svg-sm dnd-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="ui-svg ui-svg-sm dnd-icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+                <button class="icon-circle-btn notif-bell-btn js-open-notif" type="button" data-open-notif aria-haspopup="dialog" aria-controls="notif-centre" aria-label="Notifications"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge js-notif-badge" hidden>0</span></button>
                   <button class="icon-circle-btn js-open-settings" type="button" data-open-settings aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><svg class="ui-svg ui-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
                 </div>
               </div>
@@ -813,21 +840,13 @@
           <span class="tab-label" data-i18n="tabHome">Home</span>
         </button>
 
-        <button id="tab-btn-world" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-world" data-tab="world">
+        <button id="tab-btn-news" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-news" data-tab="news">
           <span class="tab-icon" aria-hidden="true">
-            <svg class="ui-svg icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg>
-            <svg class="ui-svg icon-fill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg>
+            <svg class="ui-svg icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h11A1.5 1.5 0 0 1 18 5.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2Z"/><path d="M18 8h1.5A1.5 1.5 0 0 1 21 9.5V18a2 2 0 0 1-2 2"/><path d="M8 8h6M8 12h6M8 16h4"/></svg>
+            <svg class="ui-svg icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 3A2.5 2.5 0 0 0 3 5.5V18a3 3 0 0 0 3 3h13a3 3 0 0 0 3-3V9.5A2.5 2.5 0 0 0 19.5 7H19V5.5A2.5 2.5 0 0 0 16.5 3h-11ZM7 8a1 1 0 0 1 1-1h6a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1Zm0 4a1 1 0 0 1 1-1h6a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1Zm0 4a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2H8a1 1 0 0 1-1-1Zm12-7h.5a.5.5 0 0 1 .5.5V18a1 1 0 1 1-2 0V9h1Z"/></svg>
           </span>
-          <span class="tab-label" data-i18n="tabWorld">World</span>
-          <span id="tab-world-dot" class="tab-alert-dot" hidden aria-label="Breaking news"></span>
-        </button>
-
-        <button id="tab-btn-tech" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-tech" data-tab="tech">
-          <span class="tab-icon" aria-hidden="true">
-            <svg class="ui-svg icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3.5c0 4.5-3 7.5-7.5 8 4.5.5 7.5 3.5 7.5 8 0-4.5 3-7.5 7.5-8-4.5-.5-7.5-3.5-7.5-8Z"/><path d="M19 3v5M16.5 5.5h5"/></svg>
-            <svg class="ui-svg icon-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 3c0 4.8-3 7.8-7.5 8.5 4.5.7 7.5 3.7 7.5 8.5 0-4.8 3-7.8 7.5-8.5-4.5-.7-7.5-3.7-7.5-8.5Z"/><path d="M19 2.5a.9.9 0 0 1 .9.9v1.2h1.2a.9.9 0 1 1 0 1.8h-1.2v1.2a.9.9 0 1 1-1.8 0V6.4h-1.2a.9.9 0 1 1 0-1.8h1.2V3.4a.9.9 0 0 1 .9-.9Z"/></svg>
-          </span>
-          <span class="tab-label" data-i18n="tabTech">Tech</span>
+          <span class="tab-label" data-i18n="tabNews">News</span>
+          <span id="tab-news-dot" class="tab-alert-dot" hidden aria-label="Breaking news"></span>
         </button>
 
         <button id="tab-btn-markets" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-markets" data-tab="markets">
